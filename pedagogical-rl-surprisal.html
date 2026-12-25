@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <script>
+    // Restore the chosen theme before the page is painted.
+    try {
+      document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light';
+    } catch { document.documentElement.dataset.theme = 'light'; }
+  </script>
+  <title>Does Pedagogical RL (and Surprisal Gating) Actually Pay Off? | Ethan Liu</title>
+  <link rel="preload" href="fonts/cmunrm.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    .essay-container {
+      width: 100%;
+      margin: 2.2rem auto 3rem;
+      padding: 0 1rem;
+      text-align: left;
+    }
+
+    .essay-title {
+      font-size: 1.32rem;
+      font-family: var(--serif-stack);
+      font-weight: 400;
+      color: var(--text);
+      margin-bottom: 0.55rem;
+      letter-spacing: -0.3px;
+    }
+
+    .essay-meta {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 1.9rem;
+      font-family: var(--serif-stack);
+    }
+
+    .essay-content p {
+      margin-bottom: 1.05rem;
+      font-size: 1.14rem;
+      line-height: 1.8;
+      color: var(--text);
+    }
+
+    .essay-content h2 {
+      font-size: 1.25rem;
+      margin-top: 1.75rem;
+      margin-bottom: 0.5rem;
+      font-weight: 400;
+      color: var(--text);
+      letter-spacing: -0.2px;
+    }
+
+    .essay-content b, .essay-content strong {
+      font-weight: 600;
+      font-synthesis-weight: none;
+    }
+
+    .essay-content pre {
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      background: rgba(128, 128, 128, 0.08);
+      padding: 0.9rem 1rem;
+      overflow-x: auto;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      margin: 1.2rem 0;
+    }
+
+    .essay-content pre code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    .essay-content code {
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      background: rgba(128, 128, 128, 0.12);
+      padding: 0.1em 0.3em;
+      border-radius: 3px;
+      font-size: 0.9em;
+    }
+
+    .essay-content table {
+      border-collapse: collapse;
+      margin: 1.3rem auto;
+      font-size: 1rem;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      width: 100%;
+    }
+
+    .essay-content th, .essay-content td {
+      padding: 0.45rem 0.65rem;
+      border-bottom: 1px solid var(--divider);
+      text-align: right;
+    }
+
+    .essay-content thead th {
+      font-weight: 600;
+      font-synthesis-weight: none;
+      border-bottom: 1.5px solid var(--muted);
+    }
+
+    .essay-content th:first-child, .essay-content td:first-child {
+      text-align: left;
+    }
+
+    .essay-content img {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 1.4rem auto;
+      border-radius: 4px;
+    }
+
+    .essay-content ul {
+      margin: 1rem 0;
+      padding-left: 1.4rem;
+    }
+
+    .essay-content ul li {
+      margin-bottom: 0.4rem;
+    }
+
+    .math-block {
+      margin: 1.3rem 0;
+      overflow-x: auto;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 1.8rem;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.92rem;
+      transition: color 0.2s ease;
+    }
+
+    .back-link:hover {
+      color: var(--muted);
+      text-decoration: underline;
+    }
+
+    .essay-content .chart { width: 100%; max-width: 720px; height: auto; display: block; margin: 1.6rem auto; }
+    .chart text { fill: var(--text); font-family: inherit; }
+    .chart .ax { stroke: var(--muted); stroke-width: 1; }
+    .chart .grid { stroke: var(--muted); stroke-width: 0.5; opacity: 0.22; }
+    .chart .tick { font-size: 11.5px; fill: var(--muted); }
+    .chart .lbl { font-size: 12.5px; fill: var(--muted); }
+    .chart .vlbl { font-size: 11px; fill: var(--text); }
+    .chart .b1 { fill: var(--muted); }
+    .chart .b2 { fill: var(--accent); }
+    .chart .b3 { fill: var(--accent); opacity: 0.45; }
+    .chart .l1 { stroke: var(--text); stroke-width: 1.5; fill: none; }
+    .chart .l2 { stroke: var(--accent); stroke-width: 1.5; fill: none; }
+    .chart .dash { stroke-dasharray: 6 4; }
+    .chart rect.l1 { fill: var(--text); stroke: none; }
+    .chart rect.l2 { fill: var(--accent); stroke: none; }
+    .chart .d1 { fill: var(--text); }
+    .chart .d2 { fill: var(--accent); }
+    .chart .fpline { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 6 4; }
+    .chart .lden { stroke: var(--muted); stroke-width: 1.5; fill: none; stroke-dasharray: 6 4; }
+    .chart rect.lden { fill: var(--muted); stroke: none; }
+    .chart .dden { fill: var(--muted); }
+    /* Post-specific colored figure styles, matching erosion.html palette in light and dark mode. */
+    :root {
+      --c-prl: #1e8449;
+      --c-rl: #2471a3;
+      --c-warn: #c0392b;
+      --c-amber: #c97a16;
+      --c-neutral: #7f8c8d;
+      --c-good-bg: #1e8449;
+    }
+    [data-theme="dark"] {
+      --c-prl: #52be80;
+      --c-rl: #6fa8dc;
+      --c-warn: #e8776c;
+      --c-amber: #f0b44c;
+      --c-neutral: #a3adb0;
+      --c-good-bg: #52be80;
+    }
+    .chart .bar-neutral { fill: var(--c-neutral); }
+    .chart .bar-rl { fill: var(--c-rl); }
+    .chart .bar-warn { fill: var(--c-warn); }
+    .chart .bar-amber { fill: var(--c-amber); }
+    .chart .bar-prl { fill: var(--c-prl); }
+    .chart .line-uniform { stroke: var(--text); stroke-width: 2; fill: none; }
+    .chart .line-warn { stroke: var(--c-warn); stroke-width: 2; fill: none; }
+    .chart .line-amber { stroke: var(--c-amber); stroke-width: 2; fill: none; }
+    .chart .line-prl { stroke: var(--c-prl); stroke-width: 2; fill: none; }
+    .chart .line-rl { stroke: var(--c-rl); stroke-width: 2; fill: none; }
+    .chart .dot-uniform { fill: var(--text); }
+    .chart .dot-warn { fill: var(--c-warn); }
+    .chart .dot-amber { fill: var(--c-amber); }
+    .chart .dot-prl { fill: var(--c-prl); }
+    .chart .dot-rl { fill: var(--c-rl); }
+    .chart .dot-neutral { fill: var(--c-neutral); }
+    .chart .good-zone { fill: var(--c-good-bg); opacity: 0.08; }
+    .chart rect, .chart circle { cursor: default; }
+    .figure { margin: 1.6rem auto 1.4rem; max-width: 720px; }
+    .chart-tabs { display: inline-flex; gap: 0.25rem; margin: 0 0.8rem 0.35rem 0; flex-wrap: wrap; }
+    .chart-tabs button {
+      font: inherit; font-size: 0.86rem; color: var(--muted); background: none;
+      border: 1px solid var(--divider); border-radius: 4px; padding: 0.14rem 0.55rem; cursor: pointer;
+    }
+    .chart-tabs button.on { color: var(--text); border-color: var(--text); }
+    .essay-content .figure .chart { margin: 0.4rem auto 0.2rem; }
+    .fig-note { font-size: 0.95rem !important; line-height: 1.55 !important; color: var(--muted) !important; margin-top: 0.2rem; }
+    .chart-tip {
+      position: fixed; pointer-events: none; opacity: 0; transition: opacity 0.1s;
+      background: var(--bg); color: var(--text); border: 1px solid var(--divider); border-radius: 4px;
+      padding: 0.38rem 0.6rem; font-family: var(--serif-stack); font-size: 0.85rem; line-height: 1.45;
+      box-shadow: 0 2px 8px var(--shadow-light); z-index: 50; max-width: 320px;
+    }
+  </style>
+  <link rel="stylesheet" href="clouds.css?v=23" />
+  <script src="site.js?v=2" defer></script>
+</head>
+<body data-pond="off" class="cloud-site">
+  <div class="header-cranes" aria-hidden="true"></div>
+  <div class="page-wrapper page-essay-wide">
+    <header class="header-container">
+      <div class="header-top">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme">
+          <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2"/>
+            <line x1="12" y1="1" x2="12" y2="3" stroke="currentColor" stroke-width="2"/>
+            <line x1="12" y1="21" x2="12" y2="23" stroke="currentColor" stroke-width="2"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" stroke="currentColor" stroke-width="2"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" stroke="currentColor" stroke-width="2"/>
+            <line x1="1" y1="12" x2="3" y2="12" stroke="currentColor" stroke-width="2"/>
+            <line x1="21" y1="12" x2="23" y2="12" stroke="currentColor" stroke-width="2"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" stroke="currentColor" stroke-width="2"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <svg class="moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </button>
+        <div class="dropdown" id="dropdown">
+          <button class="dropdown-btn" id="dropdownBtn" type="button" aria-controls="dropdownContent" aria-expanded="false">天</button>
+          <div class="dropdown-content" id="dropdownContent">
+            <a href="/">about</a>
+            <a href="work">work</a>
+            <a href="research">research</a>
+            <a href="archive" style="color: var(--accent); text-decoration: underline;">archive</a>
+            <a href="writing">writing</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="main-content">
+      <div class="essay-container essay-wide">
+        <a href="archive" class="back-link">&larr; back to archive</a>
+        <h1 class="essay-title">Does Pedagogical RL (and Surprisal Gating) Actually Pay Off?</h1>
+        <div class="essay-meta">Ethan TS. Liu | December 24, 2026 | <a href="https://github.com/ethantsliu/prl-surprisal">code on GitHub</a></div>
+
+        <div class="essay-content">
+          <p>GRPO gives zero gradient when all rollouts are incorrect, even when the task isn&#8217;t particularly difficult and the training data conveniently provides the reference answer \(c\). <a href="https://oasys-lab.org/papers/pedagogical-rl.pdf">Pedagogical RL (PRL)</a> shows that finetuning a model on \(c\) doesn&#8217;t necessarily work either (answer leakage, student-teacher distribution mismatch, ...).</p>
+
+          <p>In PRL, we first duplicate the weights of our model of choice into a student \(\pi_S\) (receives only \(x\)) and a teacher (same model as \(\pi_S\), but additionally privy to \(c\)). After some private musing (&lt;think&gt;), the teacher subsequently pens a demonstration \(\tau\) for the student. We RL the teacher (not the student!) using a spike-aware, conjunctive (multiplicative, not additive like in earlier work) reward \(R(x, c, \tau) \cdot G_{\text{jump}}(\tau, x)\): incorrect solutions always receive reward 0, and correct solutions are incentivized to be reachable (\(G_{\text{jump}}\) close to 1).</p>
+
+          <p>Intuitively, \(G_{\text{jump}}\) penalizes the teacher for taking shortcuts the student can&#8217;t fathom (e.g. using \(c\)). Formally, we evaluate the teacher trajectory \(\tau\) with the student \(\pi_S\) and look at per-token jump gaps \(d_t^{\text{jump}}\) for \(t = 1, \dots, T\):</p>
+
+          <div class="math-block">\[
+            d_t^{\text{jump}} = \log \pi_S(a_t^{\max} \mid x, \tau_{&lt;t}) - \log \pi_S(\tau_t \mid x, \tau_{&lt;t}),
+            \qquad
+            G_{\text{jump}}(\tau, x) = \exp\!\left[-\frac{\lambda}{\beta}\log\!\left(\frac{1}{T}\sum_{t=1}^T \exp(\beta d_t^{\text{jump}})\right)\right].
+          \]</div>
+
+          <p>Let \(a_t^{\max}\) denote the student&#8217;s most likely continuation after \(\tau_{&lt;t}\). Then, \(d_t^{\text{jump}}\) compares the student&#8217;s confidence in that continuation against the teacher&#8217;s actual continuation. If the teacher says something the student expects (or there are multiple equally-likely continuations), \(d_t^{\text{jump}} = 0\). If the teacher does something unexpected or uses \(c\), \(d_t^{\text{jump}}\) can spike to 10, 15 nats, .... The log-sum-exp inside \(G_{\text{jump}}\) corresponds to a smoothed max over jump gaps (as opposed to an average), so the teacher can&#8217;t compensate a 15 nat jump with 500 easy tokens, any spike drives \(G_{\text{jump}}\) toward 0.</p>
+
+          <p>After RL, we discard &lt;think&gt; and SFT the student \(\theta_S\) on correct teacher trajectories \(\tau\). To further guard against unreachable content sneaking into \(\tau\), PRL departs from the customary uniform-per-token SFT objective \(\ell_t(\theta_S)\) in favor of a gated variant (Appendix C.2):</p>
+
+          <div class="math-block">\[
+            w_t = \sigma\!\big(\kappa(\log \pi_S(\tau_t \mid x, \tau_{&lt;t}) - b)\big),
+            \qquad
+            \mathcal{L}_{\text{assim}}(\theta_S) = \frac{\sum_{t=1}^T w_t\,\ell_t(\theta_S)}{\sum_{t=1}^T w_t}.
+          \]</div>
+
+          <p>with cutoff \(b\) (e.g. \(b = -3\) corresponds to 3 nats of unexpectedness or ~5% probability) and gating steepness \(\kappa\). Tokens the (frozen) student deems reasonably likely (\(\log \pi_S &gt; b\)) receive gradient (\(w_t \approx 1\)), egregiously unlikely tokens (\(\log \pi_S \ll b\)) are ignored (\(w_t \approx 0\)) to avoid overwriting the student with SFT.</p>
+
+          <p>Contrary to <a href="https://arxiv.org/abs/2404.07965">RHO-1</a>&#8217;s emphasis on mining for hard tokens during mid-training, PRL downweights them (\(w_t\)) during SFT.</p>
+
+          <p>Two things stand out: <a href="https://tinker-docs.thinkingmachines.ai/">Tinker</a>&#8217;s support for specifying topk_prompt_logprobs=1 (allowing one to efficiently compute \(d_t^{\text{jump}}\) exactly with a single, relatively cheap prefill forward pass) and per-token loss weights (in forward_backward) made it possible to run PRL end-to-end from my laptop (no GPUs!). Meanwhile, the weighting scheme in PRL (specifically the sigmoid gate, \(w_t\)) places less emphasis on training on high-surprisal (outlier) tokens, in contrast to the emphasis placed on such &#8220;hard&#8221; tokens in <a href="https://arxiv.org/abs/2404.07965">RHO-1</a>-style token-selective loss reweighting. It would be interesting to see if PRL-style downweighting could also be beneficial during (continued) pretraining, in contrast to RHO-1&#8217;s mid-training recipe.</p>
+
+          <p>Does PRL outperform other forms of (on-policy) RL? Can insights from PRL carry over to (continued) pretraining?</p>
+
+          <p>I&#8217;ll start by trying to answer the first of these questions&hellip;</p>
+
+          <h2 id="first-try-aime"><strong>Does PRL outperform other forms of (on-policy) RL?</strong></h2>
+
+          <p><strong>Setup.</strong> The first benchmark is <a href="https://huggingface.co/datasets/AI-MO/aimo-validation-aime">AIME</a> with NVIDIA-Nemotron-3.5-Lightning-30B-A3B (a 30B MoE with 3B active parameters; $0.44/M training tokens, $0.495/M sampling tokens), split evenly into 45 training and 45 held-out test problems. Each arm trains for 20 steps with LoRA rank 16, PPO clipping, and a learning rate of 2e-5, evaluated with 4 samples per held-out problem and aggregated across two random seeds.</p>
+
+          <p>Note: since GRPO can end up skipping an update if all examples in a batch receive the same reward score of 0 or 1, I additionally compare against REINFORCE++ and DAPO-style dynamic sampling to ensure all 20 updates are actually used. Concretely, REINFORCE++ centers rewards using scores computed over the full global batch of 32 rollouts, while DAPO keeps sampling until every group in the batch contains a mixture of 0 and 1 rewards.</p>
+
+          <p><strong>PRL results on AIME.</strong> Results on AIME are shown below.</p>
+
+          <div class="figure">
+            <div id="fig-aime"></div>
+            <div id="fig-aime-confound"></div>
+            <p class="fig-note">Top: AIME held-out accuracy across two seeds (90 problems, 360 eval rollouts/arm, 3,072-token cap). Bottom: finish-rate confound on sample 0 (both Base and PRL Full hit 100.0% whenever they finish). Hover any bar for per-seed values and cost.</p>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Arm (AIME, 3K student cap)</th>
+                <th>Seed 42 p@1 / p@4</th>
+                <th>Seed 123 p@1 / p@4</th>
+                <th>Mean p@1 / p@4</th>
+                <th>Demo Leak</th>
+                <th>Cost / seed</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Base</td><td>20.0% / 26.7%</td><td>13.3% / 22.2%</td><td>16.7% / 24.4%</td><td>&ndash;</td><td>$0.26</td></tr>
+              <tr><td>GRPO (20 steps)</td><td>21.1% / 31.1%</td><td>13.9% / 22.2%</td><td>17.5% / 26.7%</td><td>&ndash;</td><td>$1.28</td></tr>
+              <tr><td>DAPO (20/20 nonzero steps)</td><td>21.7% / 24.4%</td><td>&ndash;</td><td>21.7% / 24.4%</td><td>&ndash;</td><td>$4.23</td></tr>
+              <tr><td>REINFORCE++ (batch-centered)</td><td>18.3% / 26.7%</td><td>12.8% / 17.8%</td><td>15.6% / 22.2%</td><td>&ndash;</td><td>$1.93</td></tr>
+              <tr><td>Naive privileged SFT</td><td>21.1% / 28.9%</td><td>14.4% / 20.0%</td><td>17.8% / 24.4%</td><td>70.4%</td><td>$0.83</td></tr>
+              <tr><td>PRL (mean gap, uniform SFT)</td><td>33.3% / 51.1%</td><td>&ndash;</td><td>33.3% / 51.1%</td><td>0.0%</td><td>$2.49</td></tr>
+              <tr><td><strong>PRL Full (spike + gate)</strong></td><td><strong>28.3% / 37.8%</strong></td><td><strong>32.2% / 44.4%</strong></td><td><strong>30.3% / 41.1%</strong></td><td><strong>0.0%</strong></td><td><strong>$2.48</strong></td></tr>
+            </tbody>
+          </table>
+
+          <p>Yikes: PRL Full seems to nearly double performance on AIME relative to the base model! This holds across both seeds, and comes at a comparatively cheap $2.48 per run. Even DAPO, which costs $4.23 per run, underperforms PRL Full.</p>
+
+          <p>Digging in a bit further, when conditioned on finishing a problem, both PRL Full and the base model perform about equally well on AIME. It seems that the majority of the gains from PRL Full come from learning to more concisely solve AIME problems, going from typically using &gt;3,072 tokens for the base model to typically using ~550&ndash;600 tokens for PRL Full. This makes sense since demonstrations generated by the PRL Full teacher model tend to be much more concise than those produced via naive privileged SFT.</p>
+
+          <p>Concretely, on Seed 42 the base model finishes 9/45 AIME problems (sample 0) and runs past 3,072 tokens on ~83% of rollouts; when it does manage to finish within 3,072 tokens, it achieves 100.0% accuracy. In contrast, PRL Full finishes 13/45 AIME problems, likewise achieving 100.0% accuracy whenever it finishes within 3,072 tokens. Similar trends hold on Seed 123, where the base and PRL Full models finish 7/45 and 17/45 AIME problems, respectively, again achieving 100.0% accuracy when providing solutions within 3,072 tokens. Demonstrations produced via naive privileged SFT are on the order of 2,226 tokens and suffer from an 82.5% truncation rate, leading to only minor improvements in AIME performance relative to the base model.</p>
+
+          <p>In summary, at least over the course of 20 steps of RL, none of GRPO, DAPO dynamic sampling, or REINFORCE++ learn to more efficiently solve AIME problems the way PRL does, with PRL in effect learning a form of CoT compression for a measly $2.50. That said, it&#8217;s not clear from these results whether PRL can teach a model how to solve AIME problems de novo.</p>
+
+          <h2 id="removing-the-confound"><strong>PRL results on ProcessBench</strong></h2>
+
+          <p>To assess PRL in a setting devoid of the AIME truncation confound, I next turn to <a href="https://huggingface.co/datasets/Qwen/ProcessBench">ProcessBench</a>. Specifically, the Omni-MATH split of ProcessBench tasks a model with identifying the 0-indexed position of the first incorrectly-reasoned step within an Olympiad-level math solution (or outputting -1 if all provided reasoning steps are correct).</p>
+
+          <p>Using the same NVIDIA-Nemotron-3.5-Lightning-30B-A3B model, this time prompted in its &#8220;non-thinking&#8221; mode (by providing a closing &lt;/think&gt; tag within the prompt), the base model finishes 91.3% of 150 held-out Omni-MATH examples (averaging just 377 tokens), achieving 43.8% accuracy conditioned on finishing (40.0% overall pass@1, 65.3% pass@4). For privileged learning, the teacher again sees the privileged answer and reasons privately inside a &lt;teacher_think&gt; tag before writing its demonstration inside &lt;student_thinking&gt;. Every RL arm trains for 25 steps on 200 disjoint Omni-MATH examples with PPO clipping and a learning rate of 2e-5.</p>
+
+          <p>Results on ProcessBench are shown below.</p>
+
+          <div class="figure">
+            <div id="fig-pb-tabs"></div>
+            <div id="fig-pb"></div>
+            <p class="fig-note">ProcessBench Omni-MATH (n=150 held-out proofs, 600 eval rollouts/arm, non-thinking student). Switch tabs to compare finish rate against accuracy on non-truncated rollouts; hover any bar for full metrics.</p>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Arm (ProcessBench Omni-MATH, n=150)</th>
+                <th>pass@1</th>
+                <th>pass@4</th>
+                <th>Finish Rate</th>
+                <th>Acc When Finished</th>
+                <th>Demo Leak</th>
+                <th>Max Spike (nats)</th>
+                <th>Cost</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Base</td><td>40.0%</td><td>65.3%</td><td>91.3%</td><td>43.8%</td><td>&ndash;</td><td>&ndash;</td><td>$0.14</td></tr>
+              <tr><td><strong>GRPO (25 steps)</strong></td><td>49.0%</td><td><strong>76.7%</strong></td><td>90.0%</td><td>54.3%</td><td>&ndash;</td><td>&ndash;</td><td><strong>$0.69</strong></td></tr>
+              <tr><td>DAPO (25 steps, 8/8 nonzero)</td><td>41.7%</td><td>68.7%</td><td>69.3%</td><td><strong>59.9%</strong></td><td>&ndash;</td><td>&ndash;</td><td>$1.68</td></tr>
+              <tr><td>REINFORCE++ (25 steps)</td><td>42.0%</td><td>70.7%</td><td>78.7%</td><td>53.2%</td><td>&ndash;</td><td>&ndash;</td><td>$1.04</td></tr>
+              <tr><td>Naive privileged SFT</td><td>47.2%</td><td>68.7%</td><td>90.5%</td><td>52.1%</td><td>6.8%</td><td>9.80</td><td>$0.74</td></tr>
+              <tr><td>PRL (mean gap, uniform SFT)</td><td>49.2%</td><td>72.7%</td><td>99.2%</td><td>49.4%</td><td>3.4%</td><td>10.46</td><td>$2.99</td></tr>
+              <tr><td><strong>PRL Full (spike + gate)</strong></td><td><strong>50.8%</strong></td><td>73.3%</td><td>98.7%</td><td>51.5%</td><td>4.0%</td><td><strong>9.33</strong></td><td>$3.06</td></tr>
+            </tbody>
+          </table>
+
+          <p>Interestingly, things don&#8217;t pan out so nicely for PRL here&hellip;</p>
+
+          <p>While during RL of the teacher prl_full once again increases \(G_{\text{jump}}\) (3&times;, from 0.044 to 0.144) and decreases the magnitude of surprisal spikes (to 9.33 nats max token jump), ultimately GRPO comes out on top here (at least cost-adjusted). Whereas prl_full outperforms prl_mean_gap (49.2%) and naive_priv_sft (47.2%) as before and increases pass@1 performance by +10.8 points relative to the base model (from 40.0% to 50.8% pass@1), GRPO achieves comparable pass@1 performance (49.0%) at a fraction of the cost of prl_full ($0.69 vs. $3.06; 4.4&times; cheaper!) and outperforms prl_full both on accuracy conditioned on finishing (54.3% vs. 51.5%) and on pass@4 (76.7% vs. 73.3%).</p>
+
+          <p>DAPO dynamic sampling achieves the best accuracy of all algorithms tested when conditioned on finishing (59.9%), but at the cost of significantly increased response lengths (from an average of 422 to 1,097 tokens) and truncation rate (30.7%), leading to a muted pass@1 of 41.7% (barely above the 40.0% base) despite costing more than GRPO at $1.68.</p>
+
+          <p>Tl;dr: when GRPO isn&#8217;t starved for exploration (here the base model already achieves a healthy 65.3% pass@4 and GRPO observes non-zero variance in rewards within groups across all 25 updates), on-policy learning improves performance directly without incurring the additional costs of training a teacher model, scoring token logprobs, and distilling from a privileged teacher via SFT. This is consistent with the PRL paper&#8217;s motivation for restricting attention to 0/8-pass problems when filtering MATH and APPS. My rule of thumb from these results: if pass@4 &gt; ~50%, probably just stick with GRPO!</p>
+
+          <h2 id="mid-training"><strong>What about during mid-training?&hellip;</strong></h2>
+
+          <p><strong>Setup.</strong> As a small-scale proxy for mid-training, we run CPT-style unmasked next-token cross-entropy with LoRA (rank 16, 64 optimization steps, learning rate 5e-5) on 1,024 MATH problems (Level 4 and 5) and their corresponding solutions from MATH-lighteval using Nemotron-3.5-Lightning-30B-A3B (~271k active tokens per epoch; 2 epochs &rarr; ~542k training tokens in total). Strictly speaking, both Nemotron-3.5-Lightning-30B-A3B and Qwen3.5-4B are already post-trained checkpoints rather than raw base models, so this tests CPT-style next-token CE at LoRA scale rather than full-weight mid-training. We evaluate on (i) 100 held-out MATH problems with clean solutions and (ii) 64 held-out WikiText-2 samples to measure potential drift (&#8220;forgetting&#8221;). For all weighting schemes we normalize the token weights such that \(\text{mean}(w_t) = 1.0\) in order to keep the effective learning rate similar, and use the same shuffling of the data. Concretely, we compare five ways of setting the per-token weight \(w_t\):</p>
+
+          <ul>
+            <li>uniform: \(w_t = 1\) for all tokens,</li>
+            <li>hard_top (<a href="https://arxiv.org/abs/2404.07965">RHO-1</a>-like): only backprop on the 50% tokens with highest surprisal,</li>
+            <li>pedagogical_low (<a href="https://oasys-lab.org/papers/pedagogical-rl.pdf">PRL</a>-like): downweight high-surprisal tokens with a sigmoid \(\sigma(\kappa(s_{\text{hi}} - s_t))\) (we use \(\kappa = 2\) and \(s_{\text{hi}} = 3.5\) nats),</li>
+            <li>goldilocks_band: downweight both very low and very high surprisal tokens using a &#8220;band-pass&#8221; double-sigmoid (we keep surprisals between 0.3 and 3.5 nats),</li>
+            <li>goldilocks_quantile: similar idea as goldilocks_band but in quantile-space (we keep tokens whose surprisals fall between the 25th and 75th percentiles: \([p_{25}, p_{75}]\)); this trains on 50% of the tokens, similar to hard_top.</li>
+          </ul>
+
+          <p>We corrupt the training data by adding &#8220;alien&#8221; spans to simulate OCR and web-noise at different noise levels (0/5/15/30%), while keeping the evaluation data clean.</p>
+
+          <p><strong>Results.</strong> Surprisingly, once the surprisal cutoff is set high enough (7.5 nats), downweighting extreme high-surprisal outliers (pedagogical_low) edges out uniform training at higher noise levels while cutting forgetting dramatically, whereas capping too low (3.5 nats) or clipping in quantile-space hurts. We repeat a similar experiment using Qwen3.5-4B and 512 MATH problems (~331k training tokens), and observe similar results.</p>
+
+          <div class="figure">
+            <div id="fig-cpt-nem"></div>
+            <p class="fig-note">Nemotron-30B-A3B (542k train tokens/arm): held-out clean MATH NLL change across 0% to 30% alien-span training noise (lower = more learning). Hover any point for NLL, anchor drift, and greedy accuracy.</p>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Arm (Nemotron-30B-A3B, 542k toks/arm)</th>
+                <th>0% Target &Delta;</th>
+                <th>5% Target &Delta;</th>
+                <th>15% Target &Delta;</th>
+                <th>30% Target &Delta;</th>
+                <th>30% Anchor Drift</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>uniform</td><td><strong>&minus;0.2938</strong></td><td><strong>&minus;0.2935</strong></td><td><strong>&minus;0.2894</strong></td><td><strong>&minus;0.2888</strong></td><td><strong>+0.0110</strong></td></tr>
+              <tr><td>hard_top (RHO-1)</td><td>&minus;0.2907</td><td>&minus;0.2895</td><td>&minus;0.2744</td><td>&minus;0.2599</td><td>+0.0156</td></tr>
+              <tr><td>pedagogical_low (3.5 nats)</td><td>&minus;0.2023</td><td>&minus;0.1991</td><td>&minus;0.2004</td><td>&minus;0.2025</td><td>+0.0528</td></tr>
+              <tr><td>goldilocks_band (0.3&ndash;3.5)</td><td>&minus;0.2283</td><td>&minus;0.2218</td><td>&minus;0.2216</td><td>&minus;0.2251</td><td>+0.0278</td></tr>
+              <tr><td>goldilocks_quantile ([p25, p75])</td><td>+0.6320</td><td>+0.3247</td><td>&minus;0.0094</td><td>&minus;0.1544</td><td>+0.0517</td></tr>
+            </tbody>
+          </table>
+
+          <p>There are a couple of interesting observations (which hold also for Qwen3.5-4B, albeit we show here results only for 0% and 20% alien-span noise for brevity):</p>
+
+          <p><strong>Mining hard examples (a.k.a. keeping only high-loss tokens, RHO-1-style) works on-domain but does not hold up under noise.</strong> Without noise, focusing on the 50% hardest tokens performs on par with uniform w.r.t. NLL (&minus;0.2907 vs. &minus;0.2938 NLL difference w.r.t. the base model), and even slightly increases greedy accuracy (75.0% vs. 67.5%). However, at 30% noise level this strategy starts underperforming uniform training by a noticeable margin (+0.0308 NLL; &minus;0.2599 vs. &minus;0.2888; see also Qwen results at 20% noise: &minus;0.2069 vs. &minus;0.2335). Intuitively, this makes sense: by focusing on the 50% highest-surprisal tokens we&#8217;re also (on average) focusing twice as much on tokens that the model cannot learn from!</p>
+
+          <p><strong>Clipping in quantile-space can backfire&hellip; in an interesting way!</strong> Training on tokens whose surprisals fall within \([p_{25}, p_{75}]\) performs considerably worse than uniform training on noiseless data (+0.6320 / +0.6544 NLL and +0.457 / +0.204 anchor drift for Nemotron-3.5-Lightning-30B-A3B and Qwen3.5-4B, respectively). This is because the distribution of token-level surprisals is very asymmetric: for a powerful enough pretrained language model &gt;50% of the tokens in MATH have a surprisal &lt;0.03 nats, hence \(p_{75} \approx 0.7\) nats. By restricting training to \([p_{25}, p_{75}]\) we end up (i) oversharpening on very easy tokens and (ii) completely disregarding tokens with surprisals between &approx;0.7 and 3.5 nats! Interestingly, adding 30% noise actually helps in this case: the 75th percentile of token surprisals shifts from &approx;0.7 to &approx;3.87 nats, resulting in an overall improvement of &minus;0.7864 NLL w.r.t. \([p_{25}, p_{75}]\)-training on noiseless data (+0.6320 &rarr; &minus;0.1544)!</p>
+
+          <div class="figure">
+            <div id="fig-cpt-quant"></div>
+            <p class="fig-note">The quantile-clipping paradox on Nemotron-30B-A3B: on clean math, [p25, p75] sits in the trivial tail and degrades clean NLL by +0.632 nats; injecting 30% alien-span garbage shifts p75 into the real learning band and improves NLL by &minus;0.786 nats.</p>
+          </div>
+
+          <h2 id="why-35-lost"><strong>Raising the surprisal cutoff actually pays off!</strong></h2>
+
+          <p>Both pedagogical_low and goldilocks_band with a maximum surprisal of 3.5 nats are completely unaffected by adding 30% noise (&minus;0.2023 &rarr; &minus;0.2025 and &minus;0.2283 &rarr; &minus;0.2251 NLL, respectively), and outperform uniform training on tokens whose base surprisal falls within [0.3, 3.5] nats in all settings (e.g. &minus;0.3232 vs. &minus;0.2775). Still, overall they underperform uniform training; this is because, in the absence of noise, tokens with a surprisal within [3.5, 7] nats also carry useful information for the model to learn from (e.g. LaTeX formatting, transitions in algebraic derivations, &hellip;), on which uniform training gains &minus;2.60 NLL! To verify this we repeat the above experiments restricting token surprisals to fall below 7.5 nats instead (hence disregarding only &approx;5% of the most extreme cases): at 30% noise pedagogical_low improves from &minus;0.2025 to &minus;0.2890 (slightly outperforming uniform&#8217;s &minus;0.2888) NLL while suffering 5.8&times; less forgetting on WikiText-2 (+0.0019 vs. +0.0110 drift), and goldilocks_band (0.3, 7.5) reaches &minus;0.2876 NLL with (practically) no forgetting (&minus;0.0015 drift).</p>
+
+          <div class="figure">
+            <div id="fig-cpt-pareto"></div>
+            <p class="fig-note">Learning versus forgetting at 30% training noise (Nemotron-30B-A3B). Raising the upper cutoff from 3.5 to 7.5 nats moves both surprisal gates into the bottom-left Pareto frontier: matching uniform on math NLL while cutting or eliminating WikiText-2 drift.</p>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>30%-Noise Cutoff Ablation (Nemotron-30B-A3B)</th>
+                <th>Target NLL &Delta;</th>
+                <th>WikiText-2 Anchor Drift</th>
+                <th>Greedy Acc</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>uniform</td><td>&minus;0.2888</td><td>+0.0110</td><td>75.0%</td></tr>
+              <tr><td>pedagogical_low (3.5 nats)</td><td>&minus;0.2025</td><td>+0.0528</td><td>65.0%</td></tr>
+              <tr><td><strong>pedagogical_low (7.5 nats)</strong></td><td><strong>&minus;0.2890</strong></td><td>+0.0019</td><td>62.5%</td></tr>
+              <tr><td>goldilocks_band (0.3&ndash;3.5)</td><td>&minus;0.2251</td><td>+0.0278</td><td>65.0%</td></tr>
+              <tr><td><strong>goldilocks_band (0.3&ndash;7.5)</strong></td><td>&minus;0.2876</td><td><strong>&minus;0.0015</strong></td><td>70.0%</td></tr>
+            </tbody>
+          </table>
+
+          <p>Analogously, on Qwen3.5-4B at 20% noise raising the maximum surprisal from 3.5 to 7.5 nats improves pedagogical_low from &minus;0.1207 to &minus;0.2339 (again slightly outperforming uniform&#8217;s &minus;0.2335) NLL and changes WikiText-2 drift from +0.0530 to &minus;0.0472 (goldilocks_band (0.3, 7.5): &minus;0.2298 NLL, &minus;0.0564 drift).</p>
+
+          <div class="figure">
+            <div id="fig-cpt-qwen"></div>
+            <p class="fig-note">Cross-architecture replication on Qwen3.5-4B (dense 4B, 331k train tokens/arm, 0% vs. 20% noise). Every qualitative pattern repeats: RHO-1 drops under noise, 3.5-nat gates under-learn, and raising the cutoff to 7.5 nats recovers full uniform NLL.</p>
+          </div>
+
+          <h2 id="takeaways"><strong>Take-aways (and practical recommendations)</strong></h2>
+
+          <p>On tasks amenable to RL, when pass@4 (computed on-policy) is sufficiently high (say, &gt;&approx;50%) we find no advantage in using PRL over GRPO (which is also way cheaper: e.g. on Omni-MATH PRL attains a comparable performance to GRPO in terms of non-truncated accuracy and pass@4 while costing $3.06 vs. $0.69). We thus recommend using PRL only when (i) the task is particularly exploration-hungry or (ii) one is particularly interested in CoT compression under a strict maximum answer length budget: in such settings PRL clearly outperforms GRPO, REINFORCE++ and DAPO by achieving a 0% leakage rate starting from a teacher with &approx;70% and solving twice as many problems as the competing algorithms.</p>
+
+          <p>Uniform CPT is fairly robust to dataset noise, at least up to 30% &#8220;alien-span&#8221; noise. Surprisal-based token selection can be beneficial, but we do not recommend employing &#8220;off-the-shelf&#8221; strategies: in particular, we do not recommend capping token surprisal at a &#8220;low&#8221; value (e.g. 3.5 nats) nor selecting tokens based on &#8220;symmetrical&#8221; intervals in quantile-space. If one knows a priori that the dataset is particularly noisy, we recommend capping token surprisal at higher values (e.g. 7.5 nats).</p>
+
+          <p>Caveats: RL experiments last only for 20&ndash;25 gradient steps and we explore only one iteration of teacher-RL + student-SFT for PRL; the CPT-style next-token CE experiments employ LoRA fine-tuning (rank 16) on 542k tokens starting from post-trained checkpoints rather than full-weight mid-training from a base model.</p>
+
+          <h2 id="references"><strong>References</strong></h2>
+          <ul>
+            <li>Chakraborty, Ziems, Huang, Jiang, Bedi and Khattab, <a href="https://oasys-lab.org/papers/pedagogical-rl.pdf">Pedagogical RL: Teaching Models to Teach Themselves with Privileged Information</a> (December 2026)</li>
+            <li>Lin et al., <a href="https://arxiv.org/abs/2404.07965">Rho-1: Not All Tokens Are What You Need</a> (2024)</li>
+            <li>Zheng et al., <a href="https://arxiv.org/abs/2412.06559">ProcessBench: Identifying Process Errors in Mathematical Reasoning</a> (2024)</li>
+            <li>Yu et al., <a href="https://arxiv.org/abs/2503.14476">DAPO: An Open-Source LLM Reinforcement Learning System at Scale</a> (2025)</li>
+            <li>Thinking Machines Lab, <a href="https://tinker-docs.thinkingmachines.ai/">Tinker API Documentation</a></li>
+            <li><a href="https://github.com/ethantsliu/prl-surprisal">Code</a></li>
+          </ul>
+
+          <p><em>All experiments were conducted on Tinker, using less than $50 USD of compute.</em></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-cloud" aria-hidden="true">
+    <img src="photos/clouds-portrait.webp" width="1173" height="1341" alt="" loading="lazy" decoding="async" />
+  </div>
+<script type="application/json" id="blog-data">{
+  "aime": [
+    {"id":"base","label":"Base","cls":"neutral","p1":16.7,"p4":24.4,"s42":"20.0 / 26.7%","s123":"13.3 / 22.2%","leak":null,"cost":0.26},
+    {"id":"grpo","label":"GRPO","cls":"rl","p1":17.5,"p4":26.7,"s42":"21.1 / 31.1%","s123":"13.9 / 22.2%","leak":null,"cost":1.28},
+    {"id":"dapo","label":"DAPO","cls":"rl","p1":21.7,"p4":24.4,"s42":"21.7 / 24.4%","s123":"–","leak":null,"cost":4.23},
+    {"id":"reinf","label":"REINF++","cls":"rl","p1":15.6,"p4":22.2,"s42":"18.3 / 26.7%","s123":"12.8 / 17.8%","leak":null,"cost":1.93},
+    {"id":"sft","label":"Priv SFT","cls":"warn","p1":17.8,"p4":24.4,"s42":"21.1 / 28.9%","s123":"14.4 / 20.0%","leak":70.4,"cost":0.83},
+    {"id":"prl_m","label":"PRL Mean","cls":"amber","p1":33.3,"p4":51.1,"s42":"33.3 / 51.1%","s123":"–","leak":0.0,"cost":2.49},
+    {"id":"prl_f","label":"PRL Full","cls":"prl","p1":30.3,"p4":41.1,"s42":"28.3 / 37.8%","s123":"32.2 / 44.4%","leak":0.0,"cost":2.48}
+  ],
+  "aime_confound": [
+    {"label":"Base (Seed 42)","cls":"neutral","fin":20.0,"fin_n":"9/45","acc_fin":100.0,"tok":2690},
+    {"label":"PRL Full (Seed 42)","cls":"prl","fin":28.9,"fin_n":"13/45","acc_fin":100.0,"tok":575},
+    {"label":"Base (Seed 123)","cls":"neutral","fin":15.6,"fin_n":"7/45","acc_fin":100.0,"tok":2780},
+    {"label":"PRL Full (Seed 123)","cls":"prl","fin":37.8,"fin_n":"17/45","acc_fin":100.0,"tok":560}
+  ],
+  "pb": [
+    {"id":"base","label":"Base","cls":"neutral","p1":40.0,"p4":65.3,"fin":91.3,"acc_fin":43.8,"leak":null,"spike":null,"cost":0.14,"tok":377},
+    {"id":"grpo","label":"GRPO","cls":"rl","p1":49.0,"p4":76.7,"fin":90.0,"acc_fin":54.3,"leak":null,"spike":null,"cost":0.69,"tok":533},
+    {"id":"dapo","label":"DAPO","cls":"rl","p1":41.7,"p4":68.7,"fin":69.3,"acc_fin":59.9,"leak":null,"spike":null,"cost":1.68,"tok":1013},
+    {"id":"reinf","label":"REINF++","cls":"rl","p1":42.0,"p4":70.7,"fin":78.7,"acc_fin":53.2,"leak":null,"spike":null,"cost":1.04,"tok":826},
+    {"id":"sft","label":"Priv SFT","cls":"warn","p1":47.2,"p4":68.7,"fin":90.5,"acc_fin":52.1,"leak":6.8,"spike":9.80,"cost":0.74,"tok":408},
+    {"id":"prl_m","label":"PRL Mean","cls":"amber","p1":49.2,"p4":72.7,"fin":99.2,"acc_fin":49.4,"leak":3.4,"spike":10.46,"cost":2.99,"tok":395},
+    {"id":"prl_f","label":"PRL Full","cls":"prl","p1":50.8,"p4":73.3,"fin":98.7,"acc_fin":51.5,"leak":4.0,"spike":9.33,"cost":3.06,"tok":390}
+  ],
+  "cpt_nem": {
+    "noises": [0, 5, 15, 30],
+    "series": [
+      {"id":"uniform","label":"uniform","cls":"uniform","dash":false,"dt":[-0.2938,-0.2935,-0.2894,-0.2888],"da":[-0.0092,0.0041,0.0134,0.0110],"acc":[67.5,72.5,75.0,75.0]},
+      {"id":"hard_top","label":"hard_top (RHO-1)","cls":"warn","dash":false,"dt":[-0.2907,-0.2895,-0.2744,-0.2599],"da":[-0.0112,0.0030,0.0155,0.0156],"acc":[75.0,72.5,75.0,70.0]},
+      {"id":"goldi35","label":"goldilocks_band (3.5)","cls":"amber","dash":false,"dt":[-0.2283,-0.2218,-0.2216,-0.2251],"da":[0.0024,0.0273,0.0315,0.0278],"acc":[70.0,70.0,65.0,65.0]},
+      {"id":"ped35","label":"pedagogical_low (3.5)","cls":"amber","dash":true,"dt":[-0.2023,-0.1991,-0.2004,-0.2025],"da":[0.0255,0.0489,0.0571,0.0528],"acc":[70.0,67.5,62.5,65.0]},
+      {"id":"quant","label":"goldilocks_quantile ([p25,p75])","cls":"warn","dash":true,"dt":[0.6320,0.3247,-0.0094,-0.1544],"da":[0.4573,0.3244,0.1356,0.0517],"acc":[67.5,72.5,67.5,67.5]}
+    ],
+    "hi75": [
+      {"id":"ped75","label":"pedagogical_low (7.5)","cls":"prl","dt":-0.2890,"da":0.0019,"acc":62.5},
+      {"id":"goldi75","label":"goldilocks_band (0.3–7.5)","cls":"prl","dt":-0.2876,"da":-0.0015,"acc":70.0}
+    ]
+  },
+  "cpt_qwen": [
+    {"label":"uniform","cls":"uniform","n0":-0.2449,"n20":-0.2335,"a0":-0.0633,"a20":-0.0605},
+    {"label":"RHO-1","cls":"warn","n0":-0.2373,"n20":-0.2069,"a0":-0.0649,"a20":-0.0595},
+    {"label":"goldi (3.5)","cls":"amber","n0":-0.1452,"n20":-0.1430,"a0":0.0108,"a20":0.0274},
+    {"label":"ped_low (3.5)","cls":"amber","n0":-0.1244,"n20":-0.1207,"a0":0.0341,"a20":0.0530},
+    {"label":"goldi (7.5)","cls":"prl","n0":null,"n20":-0.2298,"a0":null,"a20":-0.0564},
+    {"label":"ped_low (7.5)","cls":"prl","n0":null,"n20":-0.2339,"a0":null,"a20":-0.0472}
+  ]
+}</script>
+<script>
+(function () {
+  const D = JSON.parse(document.getElementById('blog-data').textContent);
+  const NS = 'http://www.w3.org/2000/svg';
+  const fmt = (v, d = 1) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+  const scale = (d0, d1, r0, r1) => v => r0 + (v - d0) / (d1 - d0) * (r1 - r0);
+
+  function el(tag, attrs, parent, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function svg(host, w, h, label) {
+    host.querySelectorAll('svg').forEach(s => s.remove());
+    return el('svg', { class: 'chart', viewBox: `0 0 ${w} ${h}`, role: 'img', 'aria-label': label }, host);
+  }
+  const tip = document.createElement('div');
+  tip.className = 'chart-tip';
+  document.querySelector('.page-wrapper').appendChild(tip);
+  function hover(node, html) {
+    node.addEventListener('mousemove', e => {
+      tip.innerHTML = html; tip.style.opacity = 1;
+      const x = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
+      const y = Math.min(e.clientY + 14, window.innerHeight - tip.offsetHeight - 8);
+      tip.style.left = x + 'px'; tip.style.top = y + 'px';
+    });
+    node.addEventListener('mouseleave', () => { tip.style.opacity = 0; });
+  }
+  function tabs(host, options, initial, onPick) {
+    const bar = document.createElement('div');
+    bar.className = 'chart-tabs';
+    options.forEach(([key, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = label; b.dataset.key = key;
+      if (key === initial) b.classList.add('on');
+      b.onclick = () => {
+        bar.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+        onPick(key);
+      };
+      bar.appendChild(b);
+    });
+    host.appendChild(bar);
+    return bar;
+  }
+  function gridY(g, y, x0, x1, ticks, f = v => v) {
+    ticks.forEach(t => {
+      el('line', { class: 'grid', x1: x0, x2: x1, y1: y(t), y2: y(t) }, g);
+      el('text', { class: 'tick', x: x0 - 6, y: y(t) + 4, 'text-anchor': 'end' }, g, f(t));
+    });
+  }
+  function gridX(g, x, y0, y1, ticks, f = v => v) {
+    ticks.forEach(t => {
+      el('line', { class: 'grid', y1: y0, y2: y1, x1: x(t), x2: x(t) }, g);
+      el('text', { class: 'tick', x: x(t), y: y1 + 16, 'text-anchor': 'middle' }, g, f(t));
+    });
+  }
+
+  // Helper: colored grouped bar chart for RL arms (AIME & ProcessBench).
+  function drawGroupedArms(host, rows, opts) {
+    const W = 700, H = 296, X0 = 66, X1 = 670, Y0 = 56, Y1 = 236;
+    const s = svg(host, W, H, opts.aria);
+    el('text', { class: 'tick', x: W / 2, y: 18, 'text-anchor': 'middle' }, s, opts.title);
+
+    // Legend: solid = metric A, translucent = metric B + color key
+    let lx = 74;
+    const legItems = [
+      ['bar-rl', 1.0, opts.legA],
+      ['bar-rl', 0.42, opts.legB],
+      ['bar-prl', 1.0, 'PRL Full'],
+      ['bar-amber', 1.0, 'PRL Mean'],
+      ['bar-warn', 1.0, 'Priv SFT']
+    ];
+    legItems.forEach(([cls, op, txt]) => {
+      el('rect', { class: cls, opacity: op, x: lx, y: 29, width: 11, height: 10, rx: 1.5 }, s);
+      el('text', { class: 'tick', x: lx + 15, y: 38 }, s, txt);
+      lx += txt.length * 6.5 + 32;
+    });
+
+    const y = scale(opts.yMin, opts.yMax, Y1, Y0);
+    gridY(s, y, X0, X1, opts.ticks, v => v + '%');
+    if (opts.baseA != null) el('line', { class: 'fpline', x1: X0, x2: X1, y1: y(opts.baseA), y2: y(opts.baseA) }, s);
+    if (opts.baseB != null) el('line', { class: 'fpline', x1: X0, x2: X1, y1: y(opts.baseB), y2: y(opts.baseB) }, s);
+    el('line', { class: 'ax', x1: X0, x2: X0, y1: Y0, y2: Y1 }, s);
+    el('line', { class: 'ax', x1: X0, x2: X1, y1: Y1, y2: Y1 }, s);
+
+    const step = (X1 - X0) / rows.length;
+    const bw = 24, gap = 7;
+    rows.forEach((r, i) => {
+      const cx = X0 + (i + 0.5) * step;
+      const vA = r[opts.keyA], vB = r[opts.keyB];
+      const yA = y(vA), yB = y(vB);
+      const rA = el('rect', { class: 'bar-' + r.cls, x: cx - bw - gap / 2, y: yA, width: bw, height: Math.max(1, Y1 - yA), rx: 2 }, s);
+      const rB = el('rect', { class: 'bar-' + r.cls, opacity: 0.42, x: cx + gap / 2, y: yB, width: bw, height: Math.max(1, Y1 - yB), rx: 2 }, s);
+      el('text', { class: 'vlbl', x: cx - bw / 2 - gap / 2, y: yA - 5, 'text-anchor': 'middle' }, s, vA.toFixed(1));
+      el('text', { class: 'vlbl', x: cx + bw / 2 + gap / 2, y: yB - 5, 'text-anchor': 'middle' }, s, vB.toFixed(1));
+      el('text', { class: 'tick', x: cx, y: Y1 + 17, 'text-anchor': 'middle' }, s, r.label);
+      el('text', { class: 'tick', x: cx, y: Y1 + 33, 'text-anchor': 'middle' }, s, '$' + r.cost.toFixed(2));
+      const tipHtml = opts.tip(r);
+      hover(rA, tipHtml); hover(rB, tipHtml);
+    });
+    el('text', { class: 'lbl', x: (X0 + X1) / 2, y: H - 6, 'text-anchor': 'middle' }, s, opts.xlabel);
+  }
+
+  // Fig 1: AIME (pass@1/4 + finish-rate confound shown together)
+  function figAime() {
+    drawGroupedArms(document.getElementById('fig-aime'), D.aime, {
+      aria: 'AIME held-out pass@1 and pass@4 across seven arms',
+      title: 'AIME held-out accuracy (2-seed mean, 3,072-token cap; solid = pass@1, light = pass@4)',
+      legA: 'RL pass@1', legB: 'RL pass@4',
+      keyA: 'p1', keyB: 'p4', yMin: 0, yMax: 60, ticks: [0, 10, 20, 30, 40, 50, 60],
+      baseA: 16.7, baseB: 24.4, xlabel: 'arm (cost per seed shown beneath)',
+      tip: r => `<b>${r.label}</b> ($${r.cost.toFixed(2)}/seed)<br>Mean pass@1: <b>${r.p1.toFixed(1)}%</b> · pass@4: <b>${r.p4.toFixed(1)}%</b><br>Seed 42: ${r.s42}<br>Seed 123: ${r.s123}` + (r.leak != null ? `<br>Demo leak: ${r.leak.toFixed(1)}%` : '')
+    });
+    const host = document.getElementById('fig-aime-confound');
+    const W = 700, H = 250, X0 = 165, X1 = 630, Y0 = 54, Y1 = 200;
+    const s = svg(host, W, H, 'AIME finish rate versus accuracy when finished');
+    el('text', { class: 'tick', x: W / 2, y: 18, 'text-anchor': 'middle' }, s, 'AIME confound check (sample 0): both Base and PRL Full hit 100.0% whenever they finish');
+    el('rect', { class: 'bar-prl', x: 118, y: 29, width: 11, height: 10, rx: 1.5 }, s);
+    el('text', { class: 'tick', x: 134, y: 38 }, s, 'finished within 3,072 tokens (%)');
+    el('rect', { class: 'bar-neutral', opacity: 0.35, x: 405, y: 29, width: 11, height: 10, rx: 1.5 }, s);
+    el('text', { class: 'tick', x: 421, y: 38 }, s, 'accuracy when finished (all 100%)');
+    const x = scale(0, 100, X0, X1);
+    gridX(s, x, Y0, Y1, [0, 20, 40, 60, 80, 100], v => v + '%');
+    el('line', { class: 'ax', x1: X0, x2: X0, y1: Y0, y2: Y1 }, s);
+    el('line', { class: 'ax', x1: X0, x2: X1, y1: Y1, y2: Y1 }, s);
+    const rh = (Y1 - Y0) / D.aime_confound.length;
+    D.aime_confound.forEach((r, i) => {
+      const yy = Y0 + i * rh + rh / 2;
+      el('text', { class: 'tick', x: X0 - 8, y: yy + 4, 'text-anchor': 'end' }, s, r.label);
+      const bg = el('rect', { class: 'bar-' + r.cls, opacity: 0.22, x: X0, y: yy - 10, width: x(100) - X0, height: 20, rx: 2 }, s);
+      const fg = el('rect', { class: 'bar-' + r.cls, x: X0, y: yy - 10, width: x(r.fin) - X0, height: 20, rx: 2 }, s);
+      el('text', { class: 'vlbl', x: x(r.fin) + 6, y: yy + 4 }, s, `${r.fin.toFixed(1)}% (${r.fin_n})`);
+      el('text', { class: 'tick', x: X1 - 6, y: yy + 4, 'text-anchor': 'end' }, s, '100% acc');
+      const html = `<b>${r.label}</b><br>Finished before 3,072 tokens: <b>${r.fin_n} (${r.fin.toFixed(1)}%)</b><br>Accuracy when finished: <b>100.0%</b>`;
+      hover(bg, html); hover(fg, html);
+    });
+    el('text', { class: 'lbl', x: (X0 + X1) / 2, y: H - 6, 'text-anchor': 'middle' }, s, 'PRL doubled solved problems mainly by writing ~575-token demos instead of rambling past 3K');
+  }
+
+  // Fig 2: ProcessBench Omni-MATH
+  function figPB(view) {
+    const host = document.getElementById('fig-pb');
+    if (view === 'acc') {
+      drawGroupedArms(host, D.pb, {
+        aria: 'ProcessBench Omni-MATH pass@1 and pass@4 across seven arms',
+        title: 'ProcessBench Omni-MATH (n=150, 600 rollouts/arm; solid = pass@1, light = pass@4)',
+        legA: 'RL pass@1', legB: 'RL pass@4',
+        keyA: 'p1', keyB: 'p4', yMin: 30, yMax: 85, ticks: [30, 40, 50, 60, 70, 80],
+        baseA: 40.0, baseB: 65.3, xlabel: 'arm (total run cost shown beneath)',
+        tip: r => `<b>${r.label}</b> ($${r.cost.toFixed(2)})<br>pass@1: <b>${r.p1.toFixed(1)}%</b> · pass@4: <b>${r.p4.toFixed(1)}%</b><br>Finish rate: ${r.fin.toFixed(1)}% (mean ${r.tok} tok)<br>Acc when finished: <b>${r.acc_fin.toFixed(1)}%</b>` + (r.leak != null ? `<br>Demo leak: ${r.leak.toFixed(1)}% · Max spike: ${r.spike.toFixed(2)} nats` : '')
+      });
+    } else {
+      drawGroupedArms(host, D.pb, {
+        aria: 'ProcessBench accuracy when finished versus finish rate',
+        title: 'ProcessBench Omni-MATH: accuracy when finished (solid) vs. finish rate (light)',
+        legA: 'acc when finished', legB: 'finish rate',
+        keyA: 'acc_fin', keyB: 'fin', yMin: 30, yMax: 105, ticks: [40, 60, 80, 100],
+        baseA: 43.8, baseB: 91.3, xlabel: 'DAPO hits highest finished accuracy (59.9%) but length ballooning drops finish rate to 69.3%',
+        tip: r => `<b>${r.label}</b> ($${r.cost.toFixed(2)})<br>Acc when finished: <b>${r.acc_fin.toFixed(1)}%</b><br>Finish rate: <b>${r.fin.toFixed(1)}%</b> (truncation ${(100 - r.fin).toFixed(1)}%)<br>Mean response length: ${r.tok} tokens<br>Overall pass@1: ${r.p1.toFixed(1)}% · pass@4: ${r.p4.toFixed(1)}%`
+      });
+    }
+  }
+
+  // Fig 3a: Nemotron 0–30% noise crossover (zoomed, without quantile blowup)
+  function figCptNem() {
+    const host = document.getElementById('fig-cpt-nem');
+    const W = 700, H = 310, X0 = 76, X1 = 620, Y0 = 58, Y1 = 248;
+    const s = svg(host, W, H, 'Mid-training clean MATH NLL change vs training noise on Nemotron-30B-A3B');
+    el('text', { class: 'tick', x: W / 2, y: 18, 'text-anchor': 'middle' }, s,
+      'Nemotron-30B-A3B (542k toks/arm): held-out clean MATH NLL Δ vs. training noise (lower = better)');
+    let lx = 68;
+    [
+      ['line-uniform', false, 'uniform'],
+      ['line-warn', false, 'hard_top (RHO-1)'],
+      ['line-amber', false, 'goldilocks (3.5)'],
+      ['line-amber', true, 'ped_low (3.5)'],
+      ['dot-prl', 'dot', 'hi=7.5 (30%)']
+    ].forEach(([cls, mode, txt]) => {
+      if (mode === 'dot') {
+        el('circle', { class: cls, cx: lx + 6, cy: 34, r: 4.5 }, s);
+      } else {
+        const a = { class: cls, x1: lx, x2: lx + 16, y1: 34, y2: 34 };
+        if (mode) a['stroke-dasharray'] = '4 3';
+        el('line', a, s);
+      }
+      el('text', { class: 'tick', x: lx + 20, y: 38 }, s, txt);
+      lx += txt.length * 6.2 + 34;
+    });
+
+    const x = scale(0, 30, X0 + 24, X1 - 24);
+    const y = scale(-0.32, -0.18, Y1, Y0);
+    gridY(s, y, X0, X1, [-0.32, -0.30, -0.28, -0.26, -0.24, -0.22, -0.20, -0.18], v => fmt(v, 2));
+    el('line', { class: 'ax', x1: X0, x2: X0, y1: Y0, y2: Y1 }, s);
+    el('line', { class: 'ax', x1: X0, x2: X1, y1: Y1, y2: Y1 }, s);
+    D.cpt_nem.noises.forEach(n => {
+      el('line', { class: 'grid', x1: x(n), x2: x(n), y1: Y0, y2: Y1 }, s);
+      el('text', { class: 'tick', x: x(n), y: Y1 + 17, 'text-anchor': 'middle' }, s, n + '%');
+    });
+
+    D.cpt_nem.series.forEach(ser => {
+      if (ser.id === 'quant') return;
+      const pts = D.cpt_nem.noises.map((n, i) => `${x(n).toFixed(1)},${y(ser.dt[i]).toFixed(1)}`).join(' ');
+      const pa = { class: 'line-' + ser.cls, points: pts };
+      if (ser.dash) pa['stroke-dasharray'] = '5 4';
+      el('polyline', pa, s);
+      D.cpt_nem.noises.forEach((n, i) => {
+        const c = el('circle', { class: 'dot-' + ser.cls, cx: x(n), cy: y(ser.dt[i]), r: 4.5 }, s);
+        hover(c, `<b>${ser.label}</b> at ${n}% noise<br>Clean MATH NLL Δ: <b>${fmt(ser.dt[i], 4)}</b> nats<br>WikiText-2 anchor drift: <b>${fmt(ser.da[i], 4)}</b> nats<br>Greedy accuracy: ${ser.acc[i].toFixed(1)}%`);
+      });
+      const lastY = y(ser.dt[3]);
+      el('text', { class: 'vlbl', x: x(30) + 12, y: lastY + 4 }, s, fmt(ser.dt[3], 3));
+    });
+
+    D.cpt_nem.hi75.forEach((h, idx) => {
+      const cx = x(30) + (idx === 0 ? -5 : 5);
+      const cy = y(h.dt);
+      const c = el('circle', { class: 'dot-prl', cx: cx, cy: cy, r: 5.5, stroke: 'var(--bg)', 'stroke-width': 1.5 }, s);
+      hover(c, `<b>${h.label}</b> at 30% noise<br>Clean MATH NLL Δ: <b>${fmt(h.dt, 4)}</b> nats<br>WikiText-2 anchor drift: <b>${fmt(h.da, 4)}</b> nats<br>Greedy accuracy: ${h.acc.toFixed(1)}%`);
+    });
+    el('line', { x1: x(30) - 4, y1: y(-0.2890) + 7, x2: x(30) - 18, y2: y(-0.309) - 2, stroke: 'var(--c-prl)', 'stroke-width': 1 }, s);
+    el('text', { class: 'vlbl', x: x(30) - 22, y: y(-0.312), 'text-anchor': 'end', style: 'fill:var(--c-prl)' }, s,
+      'hi=7.5: −0.289 / −0.288 (0 to 5.8× less drift)');
+    el('text', { class: 'lbl', x: (X0 + X1) / 2, y: H - 8, 'text-anchor': 'middle' }, s, 'alien-span noise injected into training corpus');
+    el('text', { class: 'lbl', x: 18, y: (Y0 + Y1) / 2, 'text-anchor': 'middle', transform: `rotate(-90 18 ${(Y0 + Y1) / 2})` }, s, 'target NLL Δ (nats)');
+  }
+
+  // Fig 3b: Quantile-clipping paradox (+0.632 -> -0.154 as garbage is added)
+  function figCptQuant() {
+    const host = document.getElementById('fig-cpt-quant');
+    const W = 700, H = 290, X0 = 76, X1 = 620, Y0 = 54, Y1 = 230;
+    const s = svg(host, W, H, 'Quantile clipping paradox on Nemotron-30B-A3B');
+    el('text', { class: 'tick', x: W / 2, y: 18, 'text-anchor': 'middle' }, s,
+      'Quantile clipping [p25, p75] vs. uniform: adding 30% garbage improves clean NLL by −0.786 nats');
+    el('line', { class: 'line-warn', 'stroke-dasharray': '5 4', x1: 170, x2: 192, y1: 34, y2: 34 }, s);
+    el('text', { class: 'tick', x: 198, y: 38 }, s, 'goldilocks_quantile ([p25, p75])');
+    el('line', { class: 'line-uniform', x1: 410, x2: 432, y1: 34, y2: 34 }, s);
+    el('text', { class: 'tick', x: 438, y: 38 }, s, 'uniform (reference)');
+
+    const x = scale(0, 30, X0 + 24, X1 - 24);
+    const y = scale(-0.35, 0.72, Y1, Y0);
+    gridY(s, y, X0, X1, [-0.3, 0.0, 0.2, 0.4, 0.6], v => (v === 0 ? '0.00' : fmt(v, 2)));
+    el('line', { class: 'fpline', x1: X0, x2: X1, y1: y(0), y2: y(0) }, s);
+    el('text', { class: 'tick', x: X0 + 8, y: y(0) - 6, 'text-anchor': 'start' }, s, 'base model (0.00)');
+    el('line', { class: 'ax', x1: X0, x2: X0, y1: Y0, y2: Y1 }, s);
+    el('line', { class: 'ax', x1: X0, x2: X1, y1: Y1, y2: Y1 }, s);
+    D.cpt_nem.noises.forEach(n => {
+      el('line', { class: 'grid', x1: x(n), x2: x(n), y1: Y0, y2: Y1 }, s);
+      el('text', { class: 'tick', x: x(n), y: Y1 + 17, 'text-anchor': 'middle' }, s, n + '%');
+    });
+
+    const p75s = ['p75 = 0.70 nats', 'p75 = 1.10 nats', 'p75 = 2.12 nats', 'p75 = 3.87 nats'];
+    ['uniform', 'quant'].forEach(id => {
+      const ser = D.cpt_nem.series.find(q => q.id === id);
+      const pts = D.cpt_nem.noises.map((n, i) => `${x(n).toFixed(1)},${y(ser.dt[i]).toFixed(1)}`).join(' ');
+      const pa = { class: 'line-' + ser.cls, points: pts };
+      if (ser.dash) pa['stroke-dasharray'] = '5 4';
+      el('polyline', pa, s);
+      D.cpt_nem.noises.forEach((n, i) => {
+        const c = el('circle', { class: 'dot-' + ser.cls, cx: x(n), cy: y(ser.dt[i]), r: 4.5 }, s);
+        hover(c, `<b>${ser.label}</b> at ${n}% noise<br>Clean MATH NLL Δ: <b>${fmt(ser.dt[i], 4)}</b> nats<br>WikiText-2 anchor drift: <b>${fmt(ser.da[i], 4)}</b> nats` + (id === 'quant' ? `<br>Train ${p75s[i]}` : ''));
+      });
+      el('text', { class: 'vlbl', x: x(30) + 10, y: y(ser.dt[3]) + 4 }, s, fmt(ser.dt[3], 3));
+    });
+    el('text', { class: 'vlbl', x: x(0) + 12, y: y(0.6320) + 4, style: 'fill:var(--c-warn)' }, s, '+0.632 (p75 = 0.70 nats)');
+    el('text', { class: 'tick', x: x(30) - 4, y: y(-0.1544) - 14, 'text-anchor': 'end', style: 'fill:var(--c-warn)' }, s, 'p75 = 3.87 nats');
+    el('text', { class: 'lbl', x: (X0 + X1) / 2, y: H - 8, 'text-anchor': 'middle' }, s, 'alien-span noise injected into training corpus');
+    el('text', { class: 'lbl', x: 18, y: (Y0 + Y1) / 2, 'text-anchor': 'middle', transform: `rotate(-90 18 ${(Y0 + Y1) / 2})` }, s, 'target NLL Δ (nats)');
+  }
+
+  // Fig 3c: 30%-noise Learning vs. Forgetting Pareto frontier
+  function figCptPareto() {
+    const host = document.getElementById('fig-cpt-pareto');
+    const W = 700, H = 325, X0 = 82, X1 = 640, Y0 = 46, Y1 = 260;
+    const s = svg(host, W, H, '30% noise learning versus forgetting Pareto frontier on Nemotron-30B-A3B');
+    el('text', { class: 'tick', x: W / 2, y: 18, 'text-anchor': 'middle' }, s,
+      '30%-noise Pareto frontier (Nemotron-30B-A3B): bottom-left = more math learning & less forgetting');
+    const x = scale(-0.008, 0.060, X0, X1);
+    const y = scale(-0.315, -0.140, Y1, Y0);
+    el('rect', { class: 'good-zone', x: X0, y: y(-0.265), width: x(0.011) - X0, height: Y1 - y(-0.265) }, s);
+    el('text', { class: 'tick', x: X0 + 6, y: y(-0.265) - 6, style: 'fill:var(--c-prl)' }, s, '← better corner ↓');
+    gridY(s, y, X0, X1, [-0.30, -0.26, -0.22, -0.18, -0.14], v => fmt(v, 2));
+    gridX(s, x, Y0, Y1, [0.00, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06], v => (v === 0 ? '0.00' : fmt(v, 2)));
+    el('line', { class: 'fpline', x1: x(0), x2: x(0), y1: Y0, y2: Y1 }, s);
+    el('line', { class: 'ax', x1: X0, x2: X0, y1: Y0, y2: Y1 }, s);
+    el('line', { class: 'ax', x1: X0, x2: X1, y1: Y1, y2: Y1 }, s);
+
+    const pts = [
+      { label: 'goldilocks (0.3–7.5)', cls: 'prl', da: -0.0015, dt: -0.2876, acc: 70.0, dx: -4, dy: -13, a: 'start' },
+      { label: 'ped_low (7.5)', cls: 'prl', da: 0.0019, dt: -0.2890, acc: 62.5, dx: 0, dy: 19, a: 'middle' },
+      { label: 'uniform', cls: 'uniform', da: 0.0110, dt: -0.2888, acc: 75.0, dx: 11, dy: 4, a: 'start' },
+      { label: 'hard_top (RHO-1)', cls: 'warn', da: 0.0156, dt: -0.2599, acc: 70.0, dx: 11, dy: 4, a: 'start' },
+      { label: 'goldilocks (3.5)', cls: 'amber', da: 0.0278, dt: -0.2251, acc: 65.0, dx: 11, dy: 4, a: 'start' },
+      { label: 'ped_low (3.5)', cls: 'amber', da: 0.0528, dt: -0.2025, acc: 65.0, dx: -11, dy: 4, a: 'end' },
+      { label: 'quantile [p25,p75]', cls: 'warn', da: 0.0517, dt: -0.1544, acc: 67.5, dx: -11, dy: 4, a: 'end' }
+    ];
+    pts.forEach(p => {
+      const c = el('circle', { class: 'dot-' + p.cls, cx: x(p.da), cy: y(p.dt), r: p.cls === 'prl' ? 6.5 : 5, stroke: 'var(--bg)', 'stroke-width': 1.2 }, s);
+      el('text', { class: 'vlbl', x: x(p.da) + p.dx, y: y(p.dt) + p.dy, 'text-anchor': p.a }, s, p.label);
+      hover(c, `<b>${p.label}</b> (30% noise)<br>Clean MATH NLL Δ: <b>${fmt(p.dt, 4)}</b> nats<br>WikiText-2 anchor drift: <b>${fmt(p.da, 4)}</b> nats<br>Greedy accuracy: ${p.acc.toFixed(1)}%`);
+    });
+    el('text', { class: 'lbl', x: (X0 + X1) / 2, y: H - 8, 'text-anchor': 'middle' }, s, 'WikiText-2 forgetting anchor drift (nats, 0 = no forgetting)');
+    el('text', { class: 'lbl', x: 18, y: (Y0 + Y1) / 2, 'text-anchor': 'middle', transform: `rotate(-90 18 ${(Y0 + Y1) / 2})` }, s, 'clean MATH NLL Δ (nats)');
+  }
+
+  // Fig 3d: Qwen3.5-4B cross-architecture replication (0% vs 20% noise)
+  function figCptQwen() {
+    const host = document.getElementById('fig-cpt-qwen');
+    const W = 700, H = 300, X0 = 76, X1 = 664, Y0 = 56, Y1 = 236;
+    const s = svg(host, W, H, 'Qwen3.5-4B cross-architecture replication at 0% and 20% training noise');
+    el('text', { class: 'tick', x: W / 2, y: 18, 'text-anchor': 'middle' }, s,
+      'Qwen3.5-4B (331k toks/arm): held-out clean MATH NLL Δ (more negative = more learning)');
+    el('rect', { class: 'bar-rl', opacity: 0.4, x: 215, y: 29, width: 11, height: 10, rx: 1.5 }, s);
+    el('text', { class: 'tick', x: 231, y: 38 }, s, '0% noise (clean)');
+    el('rect', { class: 'bar-prl', x: 365, y: 29, width: 11, height: 10, rx: 1.5 }, s);
+    el('text', { class: 'tick', x: 381, y: 38 }, s, '20% alien-span noise');
+    const y = scale(0, 0.28, Y1, Y0);
+    gridY(s, y, X0, X1, [0.00, 0.05, 0.10, 0.15, 0.20, 0.25], v => v === 0 ? '0.00' : '−' + v.toFixed(2));
+    el('line', { class: 'fpline', x1: X0, x2: X1, y1: y(0.2335), y2: y(0.2335) }, s);
+    el('line', { class: 'ax', x1: X0, x2: X0, y1: Y0, y2: Y1 }, s);
+    el('line', { class: 'ax', x1: X0, x2: X1, y1: Y1, y2: Y1 }, s);
+    const step = (X1 - X0) / D.cpt_qwen.length, bw = 28, gap = 10;
+    D.cpt_qwen.forEach((r, i) => {
+      const cx = X0 + (i + 0.5) * step;
+      const barCls = r.cls === 'uniform' ? 'bar-neutral' : 'bar-' + r.cls;
+      const tipHtml = `<b>${r.label}</b> (Qwen3.5-4B)<br>` +
+        (r.n0 != null ? `0% noise: <b>${fmt(r.n0, 4)}</b> nats (anchor ${fmt(r.a0, 4)})<br>` : '') +
+        `20% noise: <b>${fmt(r.n20, 4)}</b> nats (anchor ${fmt(r.a20, 4)})`;
+      if (r.n0 != null) {
+        const y0 = y(-r.n0), y20 = y(-r.n20);
+        const b0 = el('rect', { class: barCls, opacity: 0.42, x: cx - bw - gap / 2, y: y0, width: bw, height: Y1 - y0, rx: 2 }, s);
+        const b1 = el('rect', { class: barCls, x: cx + gap / 2, y: y20, width: bw, height: Y1 - y20, rx: 2 }, s);
+        el('text', { class: 'vlbl', x: cx - bw / 2 - gap / 2, y: y0 - 5, 'text-anchor': 'middle', style: 'font-size:10px' }, s, fmt(r.n0, 3));
+        el('text', { class: 'vlbl', x: cx + bw / 2 + gap / 2, y: y20 - 5, 'text-anchor': 'middle', style: 'font-size:10px' }, s, fmt(r.n20, 3));
+        hover(b0, tipHtml); hover(b1, tipHtml);
+      } else {
+        const y20 = y(-r.n20);
+        const b1 = el('rect', { class: barCls, x: cx - bw / 2, y: y20, width: bw, height: Y1 - y20, rx: 2 }, s);
+        el('text', { class: 'vlbl', x: cx, y: y20 - 5, 'text-anchor': 'middle', style: 'font-size:10px' }, s, fmt(r.n20, 3));
+        hover(b1, tipHtml);
+      }
+      el('text', { class: 'tick', x: cx, y: Y1 + 17, 'text-anchor': 'middle' }, s, r.label);
+    });
+    el('text', { class: 'lbl', x: (X0 + X1) / 2, y: H - 8, 'text-anchor': 'middle' }, s,
+      'dashed line = uniform at 20% noise (−0.234); quantile [p25,p75] blew up to +0.654 at 0% noise');
+    el('text', { class: 'lbl', x: 18, y: (Y0 + Y1) / 2, 'text-anchor': 'middle', transform: `rotate(-90 18 ${(Y0 + Y1) / 2})` }, s, 'target NLL Δ (nats)');
+  }
+
+  let pbView = 'acc';
+  tabs(document.getElementById('fig-pb-tabs'), [['acc', 'pass@1 & pass@4'], ['fin', 'finish rate vs. acc when finished']], 'acc', k => { pbView = k; figPB(k); });
+
+  figAime();
+  figPB(pbView);
+  figCptNem();
+  figCptQuant();
+  figCptPareto();
+  figCptQwen();
+})();
+</script>
+</body>
+</html>
