@@ -395,7 +395,7 @@
             <li>goldilocks_quantile: similar idea as goldilocks_band but in quantile-space (we keep tokens whose surprisals fall between the 25th and 75th percentiles: \([p_{25}, p_{75}]\)); this trains on 50% of the tokens, similar to hard_top.</li>
           </ul>
 
-          <p>We corrupt the training data by adding &#8220;alien&#8221; spans to simulate OCR and web-noise at different noise levels (0/5/15/30%), while keeping the evaluation data clean.</p>
+          <p>We corrupt the training data by adding synthetic &#8220;alien&#8221; spans to simulate OCR and web-noise at different noise levels (0/5/15/30%), while keeping the evaluation data clean. Specifically, using the exact same 1,024 underlying MATH documents, we splice a random string of 4&ndash;8 character alphanumeric and symbol chunks (formatted as [CORRUPT_BLOB: ...]) into the middle of the text, sized so that roughly 5%, 15%, or 30% of the training tokens are unlearnable garbage.</p>
 
           <p><strong>Results.</strong> Surprisingly, once the surprisal cutoff is set high enough (7.5 nats), downweighting extreme high-surprisal outliers (pedagogical_low) edges out uniform training at higher noise levels while cutting forgetting dramatically, whereas capping too low (3.5 nats) or clipping in quantile-space hurts. We repeat a similar experiment using Qwen3.5-4B and 512 MATH problems (~331k training tokens), and observe similar results.</p>
 
