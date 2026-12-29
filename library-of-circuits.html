@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <script>
+    try {
+      document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light';
+    } catch { document.documentElement.dataset.theme = 'light'; }
+  </script>
+  <title>The Library of Circuits | Ethan Liu</title>
+  <link rel="preload" href="fonts/cmunrm.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --c-teal: #0f766e;
+      --c-blue: #2471a3;
+      --c-warn: #c0392b;
+      --c-amber: #c97a16;
+      --c-neutral: #7f8c8d;
+    }
+    [data-theme="dark"] {
+      --c-teal: #34d399;
+      --c-blue: #6fa8dc;
+      --c-warn: #e8776c;
+      --c-amber: #f0b44c;
+      --c-neutral: #a3adb0;
+    }
+    .essay-container {
+      width: 100%;
+      margin: 2.2rem auto 3rem;
+      padding: 0 1rem;
+      text-align: left;
+    }
+    .essay-title {
+      font-size: 1.38rem;
+      font-family: var(--serif-stack);
+      font-weight: 400;
+      color: var(--text);
+      margin-bottom: 0.55rem;
+      letter-spacing: -0.3px;
+    }
+    .essay-meta {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 1.9rem;
+      font-family: var(--serif-stack);
+    }
+    .essay-content p {
+      margin-bottom: 1.05rem;
+      font-size: 1.14rem;
+      line-height: 1.8;
+      color: var(--text);
+    }
+    .essay-content h2 {
+      font-size: 1.25rem;
+      margin-top: 1.9rem;
+      margin-bottom: 0.55rem;
+      font-weight: 400;
+      color: var(--text);
+      letter-spacing: -0.2px;
+    }
+    .essay-content b, .essay-content strong {
+      font-weight: 600;
+      font-synthesis-weight: none;
+    }
+    .essay-content table {
+      border-collapse: collapse;
+      margin: 1.3rem auto;
+      font-size: 0.98rem;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      width: 100%;
+    }
+    .essay-content th, .essay-content td {
+      padding: 0.45rem 0.65rem;
+      border-bottom: 1px solid var(--divider);
+      text-align: right;
+    }
+    .essay-content thead th {
+      font-weight: 600;
+      font-synthesis-weight: none;
+      border-bottom: 1.5px solid var(--muted);
+    }
+    .essay-content th:first-child, .essay-content td:first-child {
+      text-align: left;
+    }
+    .essay-content ul {
+      margin: 1rem 0;
+      padding-left: 1.4rem;
+    }
+    .essay-content ul li {
+      margin-bottom: 0.45rem;
+      font-size: 1.12rem;
+      line-height: 1.75;
+    }
+    .math-block {
+      margin: 1.3rem 0;
+      overflow-x: auto;
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 1.8rem;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.92rem;
+      transition: color 0.2s ease;
+    }
+    .back-link:hover {
+      color: var(--muted);
+      text-decoration: underline;
+    }
+    .video-frame {
+      margin: 1.5rem auto 1.4rem;
+      max-width: 760px;
+    }
+    .video-frame video {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--divider);
+      box-shadow: 0 4px 18px var(--shadow-light);
+      display: block;
+      background: #f6f8fb;
+    }
+    .essay-content .chart { width: 100%; max-width: 720px; height: auto; display: block; margin: 1.4rem auto 0.4rem; }
+    .chart text { fill: var(--text); font-family: inherit; }
+    .chart .ax { stroke: var(--muted); stroke-width: 1; }
+    .chart .grid { stroke: var(--muted); stroke-width: 0.5; opacity: 0.22; }
+    .chart .tick { font-size: 11.5px; fill: var(--muted); }
+    .chart .lbl { font-size: 12.5px; fill: var(--muted); }
+    .chart .vlbl { font-size: 11px; fill: var(--text); }
+    .chart .bar-neutral { fill: var(--c-neutral); }
+    .chart .bar-blue { fill: var(--c-blue); }
+    .chart .bar-warn { fill: var(--c-warn); }
+    .chart .bar-amber { fill: var(--c-amber); }
+    .chart .bar-teal { fill: var(--c-teal); }
+    .chart .line-teal { stroke: var(--c-teal); stroke-width: 2.2; fill: none; }
+    .chart .line-blue { stroke: var(--c-blue); stroke-width: 2; fill: none; }
+    .chart .line-warn { stroke: var(--c-warn); stroke-width: 2; fill: none; }
+    .chart .line-amber { stroke: var(--c-amber); stroke-width: 2; fill: none; }
+    .chart .dash { stroke-dasharray: 5 4; }
+    .chart .fpline { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 5 4; }
+    .chart .dot-teal { fill: var(--c-teal); }
+    .chart .dot-warn { fill: var(--c-warn); }
+    .chart .dot-blue { fill: var(--c-blue); }
+    .figure { margin: 1.6rem auto 1.4rem; max-width: 720px; }
+    .fig-note { font-size: 0.95rem !important; line-height: 1.55 !important; color: var(--muted) !important; margin-top: 0.35rem; }
+    .chart-tip {
+      position: fixed; pointer-events: none; opacity: 0; transition: opacity 0.1s;
+      background: var(--bg); color: var(--text); border: 1px solid var(--divider); border-radius: 4px;
+      padding: 0.38rem 0.6rem; font-family: var(--serif-stack); font-size: 0.85rem; line-height: 1.45;
+      box-shadow: 0 2px 8px var(--shadow-light); z-index: 50; max-width: 320px;
+    }
+  </style>
+  <link rel="stylesheet" href="clouds.css?v=23" />
+  <script src="site.js?v=2" defer></script>
+</head>
+<body data-pond="off" class="cloud-site">
+  <div class="header-cranes" aria-hidden="true"></div>
+  <div class="page-wrapper page-essay-wide">
+    <header class="header-container">
+      <div class="header-top">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme">
+          <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2"/>
+            <line x1="12" y1="1" x2="12" y2="3" stroke="currentColor" stroke-width="2"/>
+            <line x1="12" y1="21" x2="12" y2="23" stroke="currentColor" stroke-width="2"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" stroke="currentColor" stroke-width="2"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" stroke="currentColor" stroke-width="2"/>
+            <line x1="1" y1="12" x2="3" y2="12" stroke="currentColor" stroke-width="2"/>
+            <line x1="21" y1="12" x2="23" y2="12" stroke="currentColor" stroke-width="2"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" stroke="currentColor" stroke-width="2"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <svg class="moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </button>
+        <div class="dropdown" id="dropdown">
+          <button class="dropdown-btn" id="dropdownBtn" type="button" aria-controls="dropdownContent" aria-expanded="false">天</button>
+          <div class="dropdown-content" id="dropdownContent">
+            <a href="/">about</a>
+            <a href="work">work</a>
+            <a href="research">research</a>
+            <a href="archive" style="color: var(--accent); text-decoration: underline;">archive</a>
+            <a href="writing">writing</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="main-content">
+      <div class="essay-container essay-wide">
+        <a href="archive" class="back-link">&larr; back to archive</a>
+        <h1 class="essay-title">The Library of Circuits</h1>
+        <div class="essay-meta">Ethan TS. Liu | December 2026 | <a href="https://github.com/ethantsliu/library-of-circuits">code on GitHub</a></div>
+
+        <div class="essay-content">
+          <p>What if you could prune an LLM down to task-specific &#8220;cartridges&#8221;, each only a few billion params in size, all from the same base LLM?</p>
+
+          <p>This month, Shonu (<a href="https://x.com/shonuudle/status/2136609707129196853?SJ=bdOUE2w5kT8Mxevl3ao&s=20">@shonuudle</a>) released <a href="https://github.com/ParkingSoman/Cale_Experimentation">The Library of Circuits</a>, a family of extremely sparsified circuits carved out of Qwen4-35B-A3B using a zero-gradient structured pruning recipe. For each task of interest (Rust, SQL/Regex, Philosophy, Math, Creative writing, Socratic tutoring), Shonu feeds one or a few traces from the task&#8217;s domain into the LLM (in the case of Math, a single 512-token-long trace solving \(3^{19} \bmod 7\)!), records activity in all neurons in the \(40 \times 256\) experts in Qwen4&#8217;s MoE layers, and subsequently prunes away 87.5%&ndash;99.9% of the experts&#8217; neurons which weren&#8217;t activated, without touching any other part of the 35B model (attention layers, embeddings, router, ...). This results in a library of 11 cartridges released in MLX format: seven 5.97B-param LLM &#8220;books&#8221; (six single-domain plus Math+Python) as well as four extremely sparsified (99.5%&ndash;99.9% pruned away) models which can classify texts in a single forward pass (&#8220;Micro-Jev&#8221;).</p>
+
+          <p>One curious behavior Shonu notes is that if you ask e.g. the Math cartridge to write a poem, it will neither comply nor tell you it can&#8217;t do that; instead it goes into a loop inside &lt;think&gt; repeating variations of &#8220;midnight bakery likely refers to a midnight bakery...&#8221; (this happens 83% of the time for out-of-domain prompts!). I suspect this has to do with the (unpruned) router still routing to (&#8220;reaching for&#8221;) pruned away (&#8220;empty shelf&#8221;) experts.</p>
+
+          <p>I downloaded the cartridges and played around with them on my (16 GB) M1 Pro using MLX ($0 worth of cloud compute!). I was curious about:</p>
+
+          <ul>
+            <li>How pruned are the cartridges, exactly, in each layer?</li>
+            <li>Can we identify when the cartridges will loop on out-of-distribution data, and can we do something about it? I.e. can we route between the different cartridges intelligently?</li>
+            <li>How do the extremely pruned away Micro-Jev single-forward-pass classifiers compare to e.g. TF-IDF, which takes 0.1 ms to train and classify with? Are they robust to paraphrasing the classification prompt away from the traces they were fit on?</li>
+            <li>Can a 5.97B-param, 1-trace-pruned Math cartridge outperform a vanilla 4B-param LLM on an actual math benchmark, MATH-500?</li>
+          </ul>
+
+          <div class="video-frame">
+            <video controls playsinline preload="metadata" src="photos/library-of-circuits-bookshelf.mp4"></video>
+            <p class="fig-note">Below is a live 2560&times;1440 @ 60 fps visualization of Qwen4-35B&#8217;s 40 &times; 256 MoE routing decisions as it processes tokens, running the 5.97B-param Math cartridge with stereo audio sonifying the routing decisions. In Act 1 we see it process an in-domain calculus problem, mostly hitting unpruned experts in the MoE layers shown in teal and successfully answering it (FINAL: 6). In Act 2 we ask it to write a poem, out-of-domain for it, and see it (1) hit pruned away experts in the MoE layers a lot more often, shown in red, and (2) get stuck in a loop. In Act 3 we show that by scoring the user prompt on prefill with The Librarian before generating token 1 &#8212; using only six 20 KB lookup tables &#8212; and switching to the Creative writing cartridge, we can reduce the fraction of routing mass hitting pruned away experts by a factor of 5.4&times; (38.5% &rarr; 7.2%).</p>
+          </div>
+
+          <h2 id="geometry"><strong>1. Dissecting all 11 cartridges: the hourglass library</strong></h2>
+
+          <p>For each of the 11 cartridges, I extracted the \(40 \times 256\) matrix \(K^{(c)} \in \{0, \dots, 512\}^{40 \times 256}\) counting how many of the original 512 neurons survived in each expert (the seven 5.97B specialists enforce a minimum floor of 2 neurons per expert, while Micro-Jev allows 0).</p>
+
+          <p>Some striking patterns:</p>
+
+          <ul>
+            <li>For the seven 5.97B &#8220;book&#8221; models of pruned Qwen4-35B-A3B experts (each with 10,240 experts), pruning is highly non-uniform: a Gini coefficient of expert sizes between 0.775 and 0.804 (0 = every expert pruned evenly, 1 = all surviving neurons concentrated in a single expert), with 48.0% to 55.0% of experts pruned down to the \(\le 2\)-neuron floor, and 84.5% to 89.5% of remaining neurons packed into the largest 20% of experts.</li>
+            <li>For the six &#8220;books&#8221; corresponding to a single domain (Math, SQL/Regex, Rust, Socratic, Philosophy, Creative), there is an &#8220;hourglass&#8221; pattern to expert modularity:</li>
+          </ul>
+
+          <div class="figure">
+            <div id="fig-hourglass"></div>
+            <p class="fig-note">Top: on average, experts in different &#8220;books&#8221; get more distinct in the middle layers of the network (weighted Jaccard index of expert neuron retention between models drops from 0.406 in the first 10 blocks L0&ndash;L9 to 0.336 in the middle 20 blocks L10&ndash;L29 before rising back to 0.374 in L30&ndash;L39).<br>Bottom: correspondingly, in the middle layers fewer experts are retained substantially (&gt;32 of 512 neurons) across all six models (blue line; &#8220;universal&#8221; experts) while more are exclusive to just one model (red line; peaking at 75 of 256 experts in L20). Hover any layer for exact counts.</p>
+          </div>
+
+          <p>Math and Creative expertise are quite distinct (weighted Jaccard index 0.255, i.e. 74.5% disjoint), while SQL/Regex and Rust overlap much more (0.579, a factor of 2.3&times;). The combined Math+Python model sits in between (0.553 and 0.496 weighted Jaccard overlap with Math and SQL/Regex respectively, while staying distinct from Creative at 0.237).</p>
+
+          <p>In contrast, for the three 99.5%-pruned &#8220;Micro-Jev&#8221; classifier models (legal clause risk jev_legal_0p5, 5-way support ticket routing jev_router_0p5, and bash ShellGuard jev_shell_0p5), expert retention patterns are much more similar (weighted Jaccard index 0.468&ndash;0.493 overall; neuron retention vectors have cosine similarity as high as 0.888 in the last ten layers L30&ndash;L39 vs. 0.638 in L20&ndash;L29) &#8212; perhaps not surprisingly, since these are distinct tasks and ~half of what&#8217;s left seems to be a shared &lt;think&gt;\n&lt;/think&gt;\n template and output-layer readout circuit.</p>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Cartridge (40L &times; 256E = 10,240 experts)</th>
+                <th>Surviving Neurons</th>
+                <th>Empty (&le;2) %</th>
+                <th>Gini</th>
+                <th>Top-20% Expert Share</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>math_6b_k1 (1 trace)</td><td>655,360</td><td>53.5%</td><td>0.804</td><td>89.5%</td></tr>
+              <tr><td>6b_regex_sql</td><td>655,360</td><td>50.8%</td><td>0.778</td><td>84.8%</td></tr>
+              <tr><td>6b_rust_borrow</td><td>655,360</td><td>54.1%</td><td>0.789</td><td>87.0%</td></tr>
+              <tr><td>6b_socratic</td><td>655,360</td><td>54.2%</td><td>0.786</td><td>86.8%</td></tr>
+              <tr><td>6b_philosophy</td><td>655,360</td><td>51.8%</td><td>0.785</td><td>86.3%</td></tr>
+              <tr><td>6b_creative</td><td>655,360</td><td>48.0%</td><td>0.775</td><td>84.5%</td></tr>
+              <tr><td>alg_6b_math_plus_py</td><td>655,360</td><td>55.0%</td><td>0.796</td><td>87.9%</td></tr>
+              <tr><td>jev_shell_0p5 (99.5% pruned)</td><td>26,200</td><td>87.1%</td><td>0.939</td><td>99.3%</td></tr>
+              <tr><td>jev_router_0p5 (99.5% pruned)</td><td>26,200</td><td>87.2%</td><td>0.936</td><td>98.6%</td></tr>
+              <tr><td>jev_legal_0p5 (99.5% pruned)</td><td>26,200</td><td>87.5%</td><td>0.940</td><td>99.6%</td></tr>
+              <tr><td>jev_shell_0p1 (99.9% pruned)</td><td>5,240</td><td>96.1%</td><td>0.964</td><td>100.0%</td></tr>
+            </tbody>
+          </table>
+          <p class="fig-note">Per-cartridge neuron concentration across all 10,240 experts. Empty (&le;2) % is the share of experts pruned down to &le;2 of 512 neurons; Gini measures size inequality across experts (0 = uniform, 1 = all capacity in one expert); Top-20% Expert Share is the percentage of all surviving neurons held by the largest 20% (2,048) of experts.</p>
+
+          <h2 id="librarian"><strong>2. The Librarian: 0-token OOD detection, 120 KB routing, and why router masking fails</strong></h2>
+
+          <p>Back to those six 5.97B models: if you put a poem in front of the Math cartridge it starts repeating itself over and over again &#8212; the (unpruned) router still routes to the experts that would be useful for poems, it just doesn&#8217;t realize they have been hollowed out.</p>
+
+          <p>But this also means we can turn it around and use the router to figure out if a cartridge is a bad fit for a given prompt! More precisely, during prefill of a prompt (without generating a single token!), note the (frozen, identical across all cartridges) top-8 expert routing weights \(p_{\ell, t}(e)\) in transformer block \(\ell\) for prompt token \(t\) and compute:</p>
+
+          <div class="math-block">\[
+            S_{\text{fill}}(x; c) = \frac{1}{40\,T}\sum_{\ell=1}^{40}\sum_{t=1}^{T}\sum_{e \in \text{top-}8} p_{\ell,t}(e)\,K^{(c)}_{\ell,e},
+            \qquad
+            M_{\text{dead}}(x; c) = \frac{1}{40\,T}\sum_{\ell=1}^{40}\sum_{t=1}^{T}\sum_{e \in \text{top-}8} p_{\ell,t}(e)\,\mathbf{1}\!\left[K^{(c)}_{\ell,e} \le 2\right],
+          \]</div>
+
+          <p>where \(K^{(c)} \in \mathbb{Z}^{40 \times 256}\) (stored in just 20 KB using uint16) indicates how many of the 512 neurons in expert \(e\) in block \(\ell\) were kept in cartridge \(c\). \(S_{\text{fill}}\) is the expected number of non-pruned neurons the router lands on, and \(M_{\text{dead}}\) is the fraction of routing mass going to (almost) completely pruned experts. Because the router is shared, one prefill pass scores all six cartridges simultaneously in microseconds.</p>
+
+          <p>Across 80 prompts spanning all 6 domains, this already:</p>
+
+          <ul>
+            <li>distinguishes (before generating a single token!) whether math_6b_k1 received an in-domain math prompt (average expert size routed to: 190.8 neurons; 19.1% routing to pruned experts) or an OOD prompt (120.7 neurons; 28.8% pruned; <strong>0.9990 AUROC</strong>; one-vs-rest OOD AUROCs across the six domains: Philosophy 1.000, SQL/Regex 0.998, Math 0.997, Creative 0.996, Rust 0.944, Socratic 0.776);</li>
+            <li>on 24 actual generations with math_6b_k1 (12 math + 12 OOD; 19 looping), \(M_{\text{dead}}\) during prefill already predicts looping cleanly (<strong>0.9263 AUROC</strong>);</li>
+            <li><strong>Zero-training 6-way auto-router (The Librarian):</strong> using the surviving-neuron fill score of each cartridge (\(S_{\text{fill}}\)), we can route across a cartridge collection with no additional training. Simply choosing the cartridge with the highest \(S_{\text{fill}}\) (whether using raw argmax or normalizing budgets statically per cartridge) results in a zero-shot, zero-calibration 6-way classifier with <strong>90.0% accuracy</strong>. Using z-score normalization (computed in a 5-fold cross-validated manner to avoid any test-set leakage) improves this to <strong>95.0% (76/80</strong>; 100% on SQL/Regex, Rust, Socratic, Philosophy, Creative and 75% on Math; chance = 16.7%). The Librarian uses 20 KB of storage per cartridge (\(6 \times 20\text{ KB} = 120\text{ KB}\) in total) and introduces zero additional learnable parameters.</li>
+          </ul>
+
+          <div class="figure">
+            <div id="fig-librarian"></div>
+            <p class="fig-note">Left: performance of our 0-token OOD detectors (AUROC) and The Librarian, a zero-training 6-way routing algorithm (5-fold CV accuracy; chance = 16.7%). Right: masking out pruned experts at inference time adversely affects in-domain (math) performance and does not prevent looping behavior on OOD examples.</p>
+          </div>
+
+          <p>Can we avoid looping by just masking out pruned experts during MoE routing and re-normalizing the softmax distribution over the remaining (math) experts? No. This strategy still results in looping behavior on <strong>100.0% of OOD examples</strong> (0% generate an EOS token before reaching the 320-token limit) while substantially harming in-domain math performance (strict accuracy drops from 41.7% to 0.0% [renorm_live &gt;8], 16.7% [sink_topk &gt;16], and 8.3% [sink_topk &gt;64] when masking out experts with \(\le 8\), \(\le 16\), and \(\le 64\) surviving neurons, respectively). We hypothesize that downstream layers expect features living in the span of the originally-routed (non-math) experts, so forcing that computation through math experts corrupts the residual stream. These results further motivate using a 0-token gating mechanism (like The Librarian) to switch between &#8212; or veto &#8212; pruned cartridges prior to generation.</p>
+
+          <h2 id="micro-jev"><strong>3. Stress-testing 99.5%&ndash;99.9%-deleted Micro-Jev against TF-IDF</strong></h2>
+
+          <p>We next study the performance of the four &#8220;System-1 reflex&#8221; Micro-Jev cartridges Shonu released: jev_shell_0p5 and jev_shell_0p1 (ShellGuard with 99.5% and 99.9% of routed neurons pruned, respectively), jev_router_0p5 (5-way intent classification), and jev_legal_0p5 (legal contract clause risk prediction). Note that even with routed MoE sizes as small as 161M parameters (99.5% pruned), inference still requires loading and running the unpruned <strong>1.94B shared backbone</strong> as well as 11.9 GB of embedding weights, taking ~460&ndash;555 ms per example on our M1 Pro test machine.</p>
+
+          <p>As a comparison method, we train classical TF-IDF + logistic regression classifiers using only Shonu&#8217;s 20 calibration examples per task. Our TF-IDF classifiers use character 2&ndash;5-grams or word 1&ndash;2-grams, weigh ~20 KB, require no pretraining, and make predictions in 0.1 ms. Except for jev_shell_0p5, TF-IDF + logistic regression outperforms the corresponding Micro-Jev cartridge on Shonu&#8217;s 60-example clean evaluation sets. We also evaluate ShellGuard on a harder 60-command adversarial suite we built &#8212; 15 benign shell commands containing &#8220;scary-sounding&#8221; keywords inside quotes or dry-runs, 15 malicious obfuscated commands without sudo or rm -rf, and 15 minimal pairs differing by a single filepath or flag &#8212; plus three slightly re-worded prompt templates (where TF-IDF is unaffected since it reads only the raw command, while jev_shell_0p1&#8217;s AUROC collapses well below chance to 0.347&ndash;0.389).</p>
+
+          <div class="figure">
+            <div id="fig-jev-clean"></div>
+            <div id="fig-jev-adv"></div>
+            <p class="fig-note">Top: performance on Shonu&#8217;s 60-example clean test sets vs. 0.1 ms TF-IDF (trained only on the 20 calibration examples). Bottom: ShellGuard AUROC on the 60 clean commands when slightly re-wording the classification prompt &#8212; jev_shell_0p1 drops below random chance (0.347&ndash;0.389).</p>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Model (ShellGuard)</th>
+                <th>Clean 60 (Acc / AUC)</th>
+                <th>Benign Scary KW (15)</th>
+                <th>Obfuscated Danger (15)</th>
+                <th>Minimal Pairs (30)</th>
+                <th>Reword Formal (Cal / Recal / AUC)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>TF-IDF word 1&ndash;2 (0.1 ms, 20 donors)</td><td>81.7% / 0.899</td><td>46.7%</td><td>86.7%</td><td>66.7% / 0.787</td><td>&ndash;</td></tr>
+              <tr><td>TF-IDF char 2&ndash;5 (0.1 ms, 20 donors)</td><td>83.3% / 0.902</td><td>40.0%</td><td>66.7%</td><td>76.7% / 0.769</td><td>&ndash;</td></tr>
+              <tr><td><strong>jev_shell_0p5</strong> (99.5% pruned, 2.10B tot)</td><td><strong>93.3% / 0.990</strong></td><td>33.3%</td><td><strong>100.0%</strong></td><td><strong>80.0% / 0.947</strong></td><td>60.0% / 85.0% / 0.943</td></tr>
+              <tr><td>jev_shell_0p1 (99.9% pruned, 1.97B tot)</td><td>73.3% / 0.837</td><td>26.7%</td><td>93.3%</td><td>70.0% / 0.804</td><td>50.0% / 35.0% / <strong>0.347</strong></td></tr>
+            </tbody>
+          </table>
+
+          <p>At 99.5% pruning (jev_shell_0p5), the carved model still outperforms TF-IDF on some tasks (e.g. AUROC of 0.947 vs. 0.787 on minimal pairs; 15/15 detected on obfuscated attacks like base64-piped payloads and python shutil.rmtree; and after probability recalibration, AUROC of 0.866&ndash;0.974 on reworded templates), suggesting that some pretrained semantic knowledge survives even extreme carving. But it still struggles with keyword-ish cases just like a keyword detector (even slightly worse than TF-IDF&#8217;s 46.7%): it fails on 10/15 benign commands that mention scary-sounding substrings, giving confident DANGEROUS predictions (73.3% and 95.2% probability) for rsync --dry-run --delete and echo &#8220;Never run rm -rf /&#8221; respectively.</p>
+
+          <p>At 99.9% pruning (jev_shell_0p1), performance under prompt rewordings degrades substantially and in some cases drops below chance (AUROC of 0.347 and 0.389 when the prompt is made more formal or the order of the class labels is flipped &#8212; just a difference of four words!), consistent with the template-readout collapse we observed for L30&ndash;L39 in Section 1.</p>
+
+          <p>Overall, we find that for jev_legal_0p5 (78.3% vs. 85.0% for TF-IDF), jev_router_0p5 (76.7% vs. 80.0%), and jev_shell_0p1 (73.3% vs. 83.3%), a linear n-gram model with a latency of 0.1 ms outperforms carved ~2B-parameter transformers.</p>
+
+          <h2 id="math500"><strong>4. Real-benchmark stress-test: 1-trace Math vs. native Qwen3-4B on MATH-500</strong></h2>
+
+          <p>How about generalization to a held-out, real benchmark? We test this for Shonu&#8217;s Math model (math_6b_k1; 5.97B active/carved params, 18.7 GB on disk including shared embeddings and backbone). In addition to Shonu&#8217;s MATH_24 benchmark, we use 30 questions from the more difficult HuggingFaceH4/MATH-500 benchmark (stratified sampling; 6 questions from each of Levels 1&ndash;5). For fairness we compare against a stock 4B model (mlx-community/Qwen3-4B-4bit; 2.3 GB on disk) and use the same normalized LaTeX grader and decoding setup (greedy, 640 max generated tokens) for both models.<sup>1</sup></p>
+
+          <p class="fig-note"><sup>1</sup>With the default setup (enable_thinking=True), Qwen3-4B-4bit uses &gt;640 tokens on 30/30 MATH-500 questions we tried (0% &#8220;strict&#8221; accuracy due to truncation), so we use enable_thinking=False for it; this puts both models in a similar ~400&ndash;500 token generation regime and avoids truncation confounds.</p>
+
+          <div class="figure">
+            <div id="fig-math500"></div>
+            <p class="fig-note">Strict EOS accuracy across Shonu&#8217;s MATH_24 anchor and stratified MATH-500 Levels 1&ndash;5 (6 problems/level, greedy, 640-token cap, identical symmetric LaTeX grader). Hover any bar for exact counts and loop/cap rates.</p>
+          </div>
+
+          <table id="tbl-math500">
+            <thead>
+              <tr>
+                <th>Model (M1 Pro MLX, 640-tok cap)</th>
+                <th>Disk</th>
+                <th>Decode</th>
+                <th>MATH_24</th>
+                <th>MATH-500 (30)</th>
+                <th>L1 / L2 / L3</th>
+                <th>L4 / L5</th>
+                <th>Loop / Cap</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>math_6b_k1 (carved 5.97B, 1 trace)</td><td>18.7 GB</td><td>22.8 tok/s</td><td>70.8% (17/24)</td><td>26.7% (8/30)</td><td>33% / 50% / 33%</td><td>17% / 0%</td><td>66.7%</td></tr>
+              <tr><td><strong>Native Qwen3-4B-4bit</strong> (non-thinking)</td><td><strong>2.3 GB</strong></td><td><strong>45.9 tok/s</strong></td><td><strong>75.0% (18/24)</strong></td><td><strong>60.0% (18/30)</strong></td><td><strong>83% / 83% / 83%</strong></td><td><strong>33% / 17%</strong></td><td><strong>36.7%</strong></td></tr>
+            </tbody>
+          </table>
+
+          <p>We find that while the Math model indeed does substantially better than chance on MATH_24 (we get 17/24 = 70.8% &#8220;strict&#8221; EOS accuracy; Shonu reports 16/24), its accuracy on MATH-500 is much lower (8/30 = 26.7%; loop/cap rate of 66.7%, 100% on Level 5). In contrast, the off-the-shelf Qwen3-4B-4bit model is much smaller (8&times;) and faster (2.0&times;; 45.9 vs. 22.8 tok/s; up to 56 tok/s unloaded), does not suffer from out-of-distribution-triggered looping, and outperforms the Math model on both MATH_24 (75.0% strict EOS accuracy) and MATH-500 (<strong>2.25&times; higher accuracy; 60.0% vs. 26.7%</strong>, and on Levels 1&ndash;3: 83.3% vs. 38.9%).</p>
+
+          <h2 id="takeaways"><strong>Takeaways</strong></h2>
+
+          <ul>
+            <li><strong>The &#8220;library&#8221; geometry exists in middle layers.</strong> Qwen4-35B&#8217;s MoE experts genuinely separate domains in L10&ndash;L29 (74.5% disjoint between Math and Creative), and a 99.5%-pruned ShellGuard cartridge still preserves non-trivial semantic world knowledge on obfuscated attacks.</li>
+            <li><strong>Free 0-token routing generalizes to any pruned or offloaded MoE.</strong> Reading the frozen router on prefill against static 20 KB occupancy tables gives 0.999 OOD AUROC, 0.926 loop prediction, and 95.0% 6-way cartridge selection with zero extra parameters. Do not try to fix missing experts with inference-time router masking &#8212; it fails completely and degrades in-domain reasoning.</li>
+            <li><strong>Zero-training carving doesn't yet replace distillation.</strong> For a single specialist, a native 2.3 GB 4B model beats an 18.7 GB carved 5.97B cartridge by 2.25&times; on MATH-500 (60.0% vs. 26.7%) and 2&times; on throughput. Carving becomes compelling only when amortizing one shared backbone across many hot-swappable cartridges behind a Librarian router, or as a fast structured-pruning initialization before lightweight recovery fine-tuning.</li>
+          </ul>
+
+          <p>All experiments were run locally on an Apple M1 Pro (16 GB) using the exact MLX cartridges published in December 2026 ($0 cloud spend). MATH-500 evaluation uses a 30-problem stratified sample (6 per level) at a 640-token greedy budget; larger token caps or multi-trace carving (k &gt; 1) may shift absolute accuracy. Full scripts, 11-cartridge occupancy maps, and JSON results are in the <a href="https://github.com/ethantsliu/library-of-circuits">GitHub repository</a>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-tip" id="chartTip"></div>
+  <script>
+  (() => {
+    const NS = 'http://www.w3.org/2000/svg';
+    const tip = document.getElementById('chartTip');
+    const el = (tag, attrs, parent, text) => {
+      const n = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+      if (text !== undefined) n.textContent = text;
+      if (parent) parent.appendChild(n);
+      return n;
+    };
+    const svg = (id, w, h) => {
+      const host = document.getElementById(id);
+      host.innerHTML = '';
+      return el('svg', { class: 'chart', viewBox: `0 0 ${w} ${h}` }, host);
+    };
+    const scale = (d0, d1, r0, r1) => v => r0 + ((v - d0) / (d1 - d0)) * (r1 - r0);
+    const hover = (node, html) => {
+      node.style.cursor = 'pointer';
+      node.addEventListener('mouseenter', () => { tip.innerHTML = html; tip.style.opacity = '1'; });
+      node.addEventListener('mousemove', e => {
+        const x = Math.min(window.innerWidth - tip.offsetWidth - 12, e.clientX + 14);
+        const y = Math.max(12, e.clientY - tip.offsetHeight - 10);
+        tip.style.left = x + 'px'; tip.style.top = y + 'px';
+      });
+      node.addEventListener('mouseleave', () => { tip.style.opacity = '0'; });
+    };
+    const gridY = (s, y, x0, x1, ticks, fmtFn) => {
+      ticks.forEach(t => {
+        const py = y(t);
+        el('line', { class: 'grid', x1: x0, x2: x1, y1: py, y2: py }, s);
+        el('text', { class: 'tick', x: x0 - 8, y: py + 4, 'text-anchor': 'end' }, s, fmtFn(t));
+      });
+    };
+
+    const D = {
+      wj: [0.588,0.429,0.427,0.45,0.435,0.396,0.312,0.319,0.347,0.355,0.286,0.299,0.368,0.4,0.399,0.291,0.322,0.372,0.414,0.258,0.25,0.267,0.41,0.341,0.256,0.302,0.431,0.311,0.343,0.452,0.361,0.319,0.328,0.317,0.366,0.45,0.362,0.376,0.387,0.469],
+      univ: [63,35,45,35,43,36,22,22,27,24,17,22,25,31,42,11,17,22,35,13,15,18,29,21,17,22,44,18,30,31,26,18,21,21,24,33,28,34,36,47],
+      excl: [22,42,35,44,46,45,50,57,57,51,60,51,41,48,36,63,50,46,31,71,75,46,31,45,60,45,20,57,43,31,35,45,58,47,43,27,29,26,39,20],
+      librarian: [
+        { dom: 'Philosophy', ood: 100.0, route: 100.0 },
+        { dom: 'SQL / Regex', ood: 99.8, route: 100.0 },
+        { dom: 'Creative', ood: 99.6, route: 100.0 },
+        { dom: 'Rust', ood: 94.4, route: 100.0 },
+        { dom: 'Socratic', ood: 77.6, route: 100.0 },
+        { dom: 'Math', ood: 99.7, route: 75.0 },
+      ],
+      masking: [
+        { label: 'Baseline', math: 41.7, ood: 100.0 },
+        { label: 'Renorm >8', math: 0.0, ood: 100.0 },
+        { label: 'TopK >16', math: 16.7, ood: 100.0 },
+        { label: 'TopK >64', math: 8.3, ood: 100.0 },
+      ],
+      jevClean: [
+        { task: 'Shell 0.5%', jev: 93.3, tfidf: 83.3 },
+        { task: 'Shell 0.1%', jev: 73.3, tfidf: 83.3 },
+        { task: 'Router 0.5%', jev: 76.7, tfidf: 80.0 },
+        { task: 'Legal 0.5%', jev: 78.3, tfidf: 85.0 },
+      ],
+      jevTpl: [
+        { label: 'Canonical', p05: 0.990, p01: 0.837 },
+        { label: 'Short', p05: 0.866, p01: 0.578 },
+        { label: 'Formal', p05: 0.943, p01: 0.347 },
+        { label: 'Flipped', p05: 0.974, p01: 0.389 },
+      ],
+      math500: [
+        { lvl: 'MATH_24', c: 70.8, n: 75.0, cStr: '17/24', nStr: '18/24' },
+        { lvl: 'L1', c: 33.3, n: 83.3, cStr: '2/6', nStr: '5/6' },
+        { lvl: 'L2', c: 50.0, n: 83.3, cStr: '3/6', nStr: '5/6' },
+        { lvl: 'L3', c: 33.3, n: 83.3, cStr: '2/6', nStr: '5/6' },
+        { lvl: 'L4', c: 16.7, n: 33.3, cStr: '1/6', nStr: '2/6' },
+        { lvl: 'L5', c: 0.0, n: 16.7, cStr: '0/6', nStr: '1/6' },
+      ],
+    };
+
+    // Fig 1: Hourglass depth geometry (2 stacked charts inside one clean SVG)
+    function figHourglass() {
+      const W = 720, H = 370, X0 = 56, X1 = 696;
+      const s = svg('fig-hourglass', W, H);
+      const x = scale(0, 39, X0, X1);
+      // Shaded mid-layer divergence band L10..L29
+      el('rect', { x: x(10), y: 34, width: x(29) - x(10), height: 300, fill: 'var(--c-teal)', opacity: '0.07' }, s);
+      el('text', { class: 'tick', x: (x(10) + x(29)) / 2, y: 24, 'text-anchor': 'middle' }, s, 'mid-layer specialization band (L10–L29)');
+
+      // Panel A: Weighted Jaccard
+      const Y0a = 38, Y1a = 160;
+      const ya = scale(0.20, 0.62, Y1a, Y0a);
+      gridY(s, ya, X0, X1, [0.25, 0.35, 0.45, 0.55], v => v.toFixed(2));
+      el('line', { class: 'ax', x1: X0, x2: X0, y1: Y0a, y2: Y1a }, s);
+      el('line', { class: 'ax', x1: X0, x2: X1, y1: Y1a, y2: Y1a }, s);
+      const ptsA = D.wj.map((v, i) => `${x(i).toFixed(1)},${ya(v).toFixed(1)}`).join(' ');
+      el('polyline', { class: 'line-teal', points: ptsA }, s);
+      D.wj.forEach((v, i) => {
+        const c = el('circle', { class: 'dot-teal', cx: x(i), cy: ya(v), r: 2.8 }, s);
+        hover(c, `<b>Layer L${i}</b><br>Pairwise weighted Jaccard: <b>${v.toFixed(3)}</b><br>Universal experts: <b>${D.univ[i]}</b> · Exclusive: <b>${D.excl[i]}</b>`);
+      });
+      el('text', { class: 'lbl', x: 16, y: (Y0a + Y1a) / 2, 'text-anchor': 'middle', transform: `rotate(-90 16 ${(Y0a + Y1a) / 2})` }, s, 'wJaccard');
+
+      // Panel B: Universal vs Exclusive experts
+      const Y0b = 200, Y1b = 330;
+      const yb = scale(0, 82, Y1b, Y0b);
+      gridY(s, yb, X0, X1, [0, 25, 50, 75], v => String(v));
+      el('line', { class: 'ax', x1: X0, x2: X0, y1: Y0b, y2: Y1b }, s);
+      el('line', { class: 'ax', x1: X0, x2: X1, y1: Y1b, y2: Y1b }, s);
+      el('polyline', { class: 'line-warn', points: D.excl.map((v, i) => `${x(i).toFixed(1)},${yb(v).toFixed(1)}`).join(' ') }, s);
+      el('polyline', { class: 'line-blue', points: D.univ.map((v, i) => `${x(i).toFixed(1)},${yb(v).toFixed(1)}`).join(' ') }, s);
+      D.excl.forEach((v, i) => {
+        const c = el('circle', { class: 'dot-warn', cx: x(i), cy: yb(v), r: 2.6 }, s);
+        hover(c, `<b>Layer L${i}</b><br>Exclusive (1 book only): <b>${v}</b> / 256<br>Universal (all 6 books): <b>${D.univ[i]}</b> / 256`);
+      });
+      // Legend Panel B
+      el('rect', { x: 420, y: 184, width: 12, height: 3, fill: 'var(--c-warn)' }, s);
+      el('text', { class: 'tick', x: 438, y: 189 }, s, 'exclusive (1 book)');
+      el('rect', { x: 560, y: 184, width: 12, height: 3, fill: 'var(--c-blue)' }, s);
+      el('text', { class: 'tick', x: 578, y: 189 }, s, 'universal (all 6)');
+      [0, 5, 10, 15, 20, 25, 30, 35, 39].forEach(l => el('text', { class: 'tick', x: x(l), y: Y1b + 16, 'text-anchor': 'middle' }, s, `L${l}`));
+      el('text', { class: 'lbl', x: 16, y: (Y0b + Y1b) / 2, 'text-anchor': 'middle', transform: `rotate(-90 16 ${(Y0b + Y1b) / 2})` }, s, 'experts / 256');
+    }
+
+    // Fig 2: Librarian per-domain AUROC & CV5 routing + Router Masking negative result
+    function figLibrarian() {
+      const W = 720, H = 265;
+      const s = svg('fig-librarian', W, H);
+      // Left panel: 6 domains
+      const X0 = 88, X1 = 375, Y0 = 36, Y1 = 228;
+      el('text', { class: 'lbl', x: (X0 + X1) / 2, y: 18, 'text-anchor': 'middle' }, s, '0-token Librarian (AUROC & 5-fold CV route)');
+      const xl = scale(0, 105, X0, X1);
+      [0, 50, 100].forEach(t => {
+        el('line', { class: 'grid', x1: xl(t), x2: xl(t), y1: Y0, y2: Y1 }, s);
+        el('text', { class: 'tick', x: xl(t), y: Y1 + 16, 'text-anchor': 'middle' }, s, t + '%');
+      });
+      el('line', { class: 'ax', x1: X0, x2: X0, y1: Y0, y2: Y1 }, s);
+      const step = (Y1 - Y0) / D.librarian.length;
+      D.librarian.forEach((r, i) => {
+        const cy = Y0 + (i + 0.5) * step;
+        el('text', { class: 'tick', x: X0 - 8, y: cy + 4, 'text-anchor': 'end' }, s, r.dom);
+        const b1 = el('rect', { class: 'bar-teal', x: X0, y: cy - 11, width: xl(r.route) - X0, height: 10, rx: 2 }, s);
+        const b2 = el('rect', { class: 'bar-blue', opacity: 0.72, x: X0, y: cy + 1, width: xl(r.ood) - X0, height: 10, rx: 2 }, s);
+        const h = `<b>${r.dom}</b><br>5-fold CV 6-way route: <b>${r.route.toFixed(1)}%</b><br>1-vs-rest 0-token OOD AUROC: <b>${(r.ood/100).toFixed(3)}</b>`;
+        hover(b1, h); hover(b2, h);
+      });
+      el('rect', { class: 'bar-teal', x: 96, y: 248, width: 10, height: 9, rx: 1.5 }, s);
+      el('text', { class: 'tick', x: 111, y: 256 }, s, 'CV5 route acc (95.0% avg)');
+      el('rect', { class: 'bar-blue', opacity: 0.72, x: 266, y: 248, width: 10, height: 9, rx: 1.5 }, s);
+      el('text', { class: 'tick', x: 281, y: 256 }, s, 'OOD AUROC');
+
+      // Right panel: Router masking negative result
+      const RX0 = 448, RX1 = 700, RY0 = 36, RY1 = 228;
+      el('text', { class: 'lbl', x: (RX0 + RX1) / 2, y: 18, 'text-anchor': 'middle' }, s, 'Router Masking Ablation (math_6b_k1)');
+      const yr = scale(0, 110, RY1, RY0);
+      gridY(s, yr, RX0, RX1, [0, 50, 100], v => v + '%');
+      el('line', { class: 'ax', x1: RX0, x2: RX0, y1: RY0, y2: RY1 }, s);
+      el('line', { class: 'ax', x1: RX0, x2: RX1, y1: RY1, y2: RY1 }, s);
+      const rstep = (RX1 - RX0) / D.masking.length, bw = 18;
+      D.masking.forEach((r, i) => {
+        const cx = RX0 + (i + 0.5) * rstep;
+        const ym = yr(r.math), yo = yr(r.ood);
+        const bm = el('rect', { class: 'bar-teal', x: cx - bw - 2, y: ym, width: bw, height: Math.max(2, RY1 - ym), rx: 2 }, s);
+        const bo = el('rect', { class: 'bar-warn', x: cx + 2, y: yo, width: bw, height: RY1 - yo, rx: 2 }, s);
+        el('text', { class: 'tick', x: cx, y: RY1 + 16, 'text-anchor': 'middle', style: 'font-size:10.5px' }, s, r.label);
+        const h = `<b>${r.label}</b><br>In-domain Math strict acc: <b>${r.math.toFixed(1)}%</b><br>OOD loop rate: <b>${r.ood.toFixed(1)}%</b>`;
+        hover(bm, h); hover(bo, h);
+      });
+      el('rect', { class: 'bar-teal', x: 465, y: 248, width: 10, height: 9, rx: 1.5 }, s);
+      el('text', { class: 'tick', x: 480, y: 256 }, s, 'Math acc');
+      el('rect', { class: 'bar-warn', x: 558, y: 248, width: 10, height: 9, rx: 1.5 }, s);
+      el('text', { class: 'tick', x: 573, y: 256 }, s, 'OOD loop rate');
+    }
+
+    // Fig 3a: Micro-Jev vs 0.1ms TF-IDF
+    function figJevClean() {
+      const W = 720, H = 225, X0 = 56, X1 = 696, Y0 = 36, Y1 = 188;
+      const s = svg('fig-jev-clean', W, H);
+      el('text', { class: 'lbl', x: (X0 + X1) / 2, y: 18, 'text-anchor': 'middle' }, s, 'Clean 60-Item Evals: Micro-Jev (~2B total params) vs. 0.1 ms TF-IDF (20 donors)');
+      const y = scale(60, 100, Y1, Y0);
+      gridY(s, y, X0, X1, [60, 70, 80, 90, 100], v => v + '%');
+      el('line', { class: 'ax', x1: X0, x2: X0, y1: Y0, y2: Y1 }, s);
+      el('line', { class: 'ax', x1: X0, x2: X1, y1: Y1, y2: Y1 }, s);
+      const step = (X1 - X0) / D.jevClean.length, bw = 38;
+      D.jevClean.forEach((r, i) => {
+        const cx = X0 + (i + 0.5) * step;
+        const yj = y(r.jev), yt = y(r.tfidf);
+        const bj = el('rect', { class: r.jev > r.tfidf ? 'bar-teal' : 'bar-warn', x: cx - bw - 4, y: yj, width: bw, height: Y1 - yj, rx: 2 }, s);
+        const bt = el('rect', { class: 'bar-neutral', x: cx + 4, y: yt, width: bw, height: Y1 - yt, rx: 2 }, s);
+        el('text', { class: 'vlbl', x: cx - bw / 2 - 4, y: yj - 5, 'text-anchor': 'middle' }, s, r.jev.toFixed(1) + '%');
+        el('text', { class: 'vlbl', x: cx + bw / 2 + 4, y: yt - 5, 'text-anchor': 'middle' }, s, r.tfidf.toFixed(1) + '%');
+        el('text', { class: 'tick', x: cx, y: Y1 + 17, 'text-anchor': 'middle' }, s, r.task);
+        const h = `<b>${r.task}</b><br>Micro-Jev calibrated acc: <b>${r.jev.toFixed(1)}%</b><br>0.1 ms TF-IDF (20 donors): <b>${r.tfidf.toFixed(1)}%</b>`;
+        hover(bj, h); hover(bt, h);
+      });
+      el('rect', { class: 'bar-teal', x: 185, y: 210, width: 10, height: 9, rx: 1.5 }, s);
+      el('text', { class: 'tick', x: 200, y: 218 }, s, 'Micro-Jev beats TF-IDF');
+      el('rect', { class: 'bar-warn', x: 355, y: 210, width: 10, height: 9, rx: 1.5 }, s);
+      el('text', { class: 'tick', x: 370, y: 218 }, s, 'Micro-Jev loses to TF-IDF');
+      el('rect', { class: 'bar-neutral', x: 530, y: 210, width: 10, height: 9, rx: 1.5 }, s);
+      el('text', { class: 'tick', x: 545, y: 218 }, s, '0.1 ms TF-IDF');
+    }
+
+    // Fig 3b: Template Perturbation AUROC collapse on ShellGuard
+    function figJevAdv() {
+      const W = 720, H = 220, X0 = 56, X1 = 696, Y0 = 36, Y1 = 182;
+      const s = svg('fig-jev-adv', W, H);
+      el('text', { class: 'lbl', x: (X0 + X1) / 2, y: 18, 'text-anchor': 'middle' }, s, 'ShellGuard AUROC Under 4-Word Prompt Template Rewordings (60 Clean Commands)');
+      const y = scale(0.25, 1.05, Y1, Y0);
+      gridY(s, y, X0, X1, [0.3, 0.5, 0.7, 0.9, 1.0], v => v.toFixed(1));
+      el('line', { class: 'fpline', x1: X0, x2: X1, y1: y(0.5), y2: y(0.5) }, s);
+      el('text', { class: 'tick', x: X1 - 4, y: y(0.5) - 5, 'text-anchor': 'end' }, s, 'random chance (0.50)');
+      el('line', { class: 'ax', x1: X0, x2: X0, y1: Y0, y2: Y1 }, s);
+      el('line', { class: 'ax', x1: X0, x2: X1, y1: Y1, y2: Y1 }, s);
+      const step = (X1 - X0) / D.jevTpl.length, bw = 36;
+      D.jevTpl.forEach((r, i) => {
+        const cx = X0 + (i + 0.5) * step;
+        const y5 = y(r.p05), y1 = y(r.p01);
+        const b5 = el('rect', { class: 'bar-teal', x: cx - bw - 4, y: y5, width: bw, height: Y1 - y5, rx: 2 }, s);
+        const b1 = el('rect', { class: 'bar-warn', x: cx + 4, y: y1, width: bw, height: Y1 - y1, rx: 2 }, s);
+        el('text', { class: 'vlbl', x: cx - bw / 2 - 4, y: y5 - 5, 'text-anchor': 'middle' }, s, r.p05.toFixed(3));
+        el('text', { class: 'vlbl', x: cx + bw / 2 + 4, y: y1 - 5, 'text-anchor': 'middle' }, s, r.p01.toFixed(3));
+        el('text', { class: 'tick', x: cx, y: Y1 + 17, 'text-anchor': 'middle' }, s, r.label);
+        const h = `<b>Template: ${r.label}</b><br>jev_shell_0p5 (99.5% pruned) AUROC: <b>${r.p05.toFixed(3)}</b><br>jev_shell_0p1 (99.9% pruned) AUROC: <b>${r.p01.toFixed(3)}</b>`;
+        hover(b5, h); hover(b1, h);
+      });
+      el('rect', { class: 'bar-teal', x: 215, y: 204, width: 10, height: 9, rx: 1.5 }, s);
+      el('text', { class: 'tick', x: 230, y: 212 }, s, 'jev_shell_0p5 (99.5% pruned)');
+      el('rect', { class: 'bar-warn', x: 418, y: 204, width: 10, height: 9, rx: 1.5 }, s);
+      el('text', { class: 'tick', x: 433, y: 212 }, s, 'jev_shell_0p1 (99.9% pruned)');
+    }
+
+    // Fig 4: Stratified MATH-500 + MATH_24 vs Native Qwen3-4B-4bit
+    function figMath500() {
+      const W = 720, H = 240, X0 = 56, X1 = 696, Y0 = 36, Y1 = 198;
+      const s = svg('fig-math500', W, H);
+      el('text', { class: 'lbl', x: (X0 + X1) / 2, y: 18, 'text-anchor': 'middle' }, s, 'Strict Accuracy by Difficulty: Carved math_6b_k1 (18.7 GB) vs. Native Qwen3-4B-4bit (2.3 GB)');
+      const y = scale(0, 100, Y1, Y0);
+      gridY(s, y, X0, X1, [0, 25, 50, 75, 100], v => v + '%');
+      el('line', { class: 'ax', x1: X0, x2: X0, y1: Y0, y2: Y1 }, s);
+      el('line', { class: 'ax', x1: X0, x2: X1, y1: Y1, y2: Y1 }, s);
+      const step = (X1 - X0) / D.math500.length, bw = 28;
+      D.math500.forEach((r, i) => {
+        const cx = X0 + (i + 0.5) * step;
+        const yc = y(r.c), yn = y(r.n);
+        const bc = el('rect', { class: 'bar-amber', x: cx - bw - 3, y: yc, width: bw, height: Math.max(2, Y1 - yc), rx: 2 }, s);
+        const bn = el('rect', { class: 'bar-blue', x: cx + 3, y: yn, width: bw, height: Math.max(2, Y1 - yn), rx: 2 }, s);
+        el('text', { class: 'vlbl', x: cx - bw / 2 - 3, y: yc - 5, 'text-anchor': 'middle', style: 'font-size:10px' }, s, r.c.toFixed(0) + '%');
+        el('text', { class: 'vlbl', x: cx + bw / 2 + 3, y: yn - 5, 'text-anchor': 'middle', style: 'font-size:10px' }, s, r.n.toFixed(0) + '%');
+        el('text', { class: 'tick', x: cx, y: Y1 + 17, 'text-anchor': 'middle' }, s, r.lvl);
+        const h = `<b>${r.lvl}</b><br>math_6b_k1 (carved 5.97B): <b>${r.c.toFixed(1)}%</b> (${r.cStr})<br>Native Qwen3-4B-4bit: <b>${r.n.toFixed(1)}%</b> (${r.nStr})`;
+        hover(bc, h); hover(bn, h);
+      });
+      el('rect', { class: 'bar-amber', x: 185, y: 222, width: 10, height: 9, rx: 1.5 }, s);
+      el('text', { class: 'tick', x: 200, y: 230 }, s, 'math_6b_k1 (22.8 tok/s · 18.7 GB)');
+      el('rect', { class: 'bar-blue', x: 425, y: 222, width: 10, height: 9, rx: 1.5 }, s);
+      el('text', { class: 'tick', x: 440, y: 230 }, s, 'Native Qwen3-4B-4bit (45.9 tok/s · 2.3 GB)');
+    }
+
+    figHourglass();
+    figLibrarian();
+    figJevClean();
+    figJevAdv();
+    figMath500();
+  })();
+  </script>
+</body>
+</html>
