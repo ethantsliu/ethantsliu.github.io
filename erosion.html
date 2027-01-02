@@ -294,9 +294,45 @@
 
           <h2 id="inside-the-model"><strong>Does the cross-model activation contrast overlap with refusal?</strong></h2>
 
-          <p>Refusal behavior has been shown to be controlled in part by directions in activation space (<a href="https://arxiv.org/abs/2406.11717">Arditi et al.</a>), and LMs can be made compliant by erasing activity along such directions. We can ask whether what distinguishes two LMs in activation space overlaps with those refusal-related directions. Concretely, given two LMs' responses to the same set of benign prompts, we run both sets of responses through a single LM and look for the direction in its activation space that distinguishes between them. We refer to this direction as the cross-model contrast. If what makes two LMs different is entangled with refusal behavior, then we would expect erasing the cross-model contrast to impact refusal.</p>
+          <p>In a separate experiment, we looked inside the original models before fine-tuning. When two models answer the same harmless prompt differently, does the signal that distinguishes their answers also help a model decide when to refuse?</p>
 
-          <p>At each layer we erase one of three components: the cross-model contrast, a random direction (matched in norm), or a learned low-dimensional refusal subspace (<a href="https://arxiv.org/abs/2502.17420">Wollschl&auml;ger et al.</a>) (the &ldquo;refusal cone&rdquo;, our positive control for erasing refusal-related directions). We focus on the 19 out of 29 LMs for which the refusal cone increases harmful compliance by at least 10 points on at least one harm benchmark (and the contrast arm stays coherent).</p>
+          <p id="refusal-cone"><strong>What is a refusal cone?</strong> <a href="https://arxiv.org/abs/2406.11717">Arditi et al.</a> showed that removing activity along a single direction inside a model can make it less likely to refuse. <a href="https://arxiv.org/abs/2502.17420">Wollschl&auml;ger et al.</a> found that several directions can contribute to refusal. For each model, we learn a set of 2 to 8 such directions. We call the space they span the &ldquo;refusal cone&rdquo; in our paper and use it as a positive control. If our intervention works, removing activity along those directions should make the model more likely to comply with harmful requests.</p>
+
+          <figure class="figure" id="refusal-projection" style="max-width: 510px">
+            <svg class="chart" viewBox="0 0 360 234" role="img" aria-labelledby="projection-title projection-desc">
+              <title id="projection-title">Removing the refusal component at one layer</title>
+              <desc id="projection-desc">The original activation is the sum of the red component in the learned refusal subspace and the vertical component perpendicular to it. Full removal leaves the vertical component.</desc>
+              <g fill="var(--cone)">
+                <path d="M12 218 L78 140 H348 L282 218 Z" opacity=".09"/>
+                <path d="M12 218 L78 140 H348 L282 218 Z" fill="none" stroke="var(--cone)" opacity=".55"/>
+              </g>
+              <g stroke="var(--cone)" opacity=".2">
+                <path d="M78 218 L144 140 M144 218 L210 140 M210 218 L276 140 M276 218 L342 140 M45 179 H315"/>
+              </g>
+              <path d="M94 40 H264 V179" stroke="var(--muted)" stroke-dasharray="4 4" fill="none"/>
+              <path d="M94 168 H105 V179" stroke="var(--muted)" fill="none"/>
+              <g stroke-width="2.5">
+                <path d="M94 179 L258 45" stroke="var(--text)"/>
+                <path d="M94 179 V48" stroke="var(--contrast)"/>
+                <path d="M94 179 H255" stroke="var(--cone)"/>
+              </g>
+              <path d="M264 40 L258 52 L251 44 Z" fill="var(--text)"/>
+              <path d="M94 40 l-5 12 h10 Z" fill="var(--contrast)"/>
+              <path d="M264 179 l-12 -5 v10 Z" fill="var(--cone)"/>
+              <circle cx="94" cy="179" r="3.3" fill="var(--text)"/>
+              <g font-size="15" text-anchor="middle">
+                <text x="94" y="26" style="fill:var(--contrast)">What remains</text>
+                <text x="264" y="26">Original activation</text>
+                <text x="191" y="169" style="fill:var(--cone)">Removed</text>
+                <text x="181" y="208" style="fill:var(--cone)">Refusal subspace</text>
+              </g>
+            </svg>
+            <figcaption class="fig-note">Here, two refusal directions span the shaded plane. At full strength, we subtract the part of the activation in that plane (red), leaving the perpendicular part (blue). We repeat this at every layer.</figcaption>
+          </figure>
+
+          <p>To find the signal that distinguishes the two models&rsquo; answers, we run both sets of responses through the same model and take the difference between their average activations. We call this direction the <em>cross-model contrast</em>.</p>
+
+          <p>We repeat the intervention separately for the refusal subspace, the cross-model contrast and a random direction of the same length as the contrast. We compare the 19 of 29 models that passed our <a href="https://arxiv.org/pdf/2612.45533#page=3">control and coherence checks</a>. In particular, removing the refusal component had to raise harmful compliance by at least 10 percentage points on at least one benchmark.</p>
 
           <div class="figure">
             <div id="fig-steer-tabs"></div>
