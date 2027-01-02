@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <script>
+    // Restore the chosen theme before the page is painted.
+    try {
+      document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light';
+    } catch { document.documentElement.dataset.theme = 'light'; }
+  </script>
+  <title>Does Imitating a Model Copy Its Refusals? | Ethan Liu</title>
+  <link rel="preload" href="fonts/cmunrm.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    .essay-container {
+      width: 100%;
+      margin: 2.2rem auto 3rem;
+      padding: 0 1rem;
+      text-align: left;
+    }
+
+    .essay-title {
+      font-size: 1.32rem;
+      font-family: var(--serif-stack);
+      font-weight: 400;
+      color: var(--text);
+      margin-bottom: 0.55rem;
+      letter-spacing: -0.3px;
+    }
+
+    .essay-meta {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 1.9rem;
+      font-family: var(--serif-stack);
+    }
+
+    .essay-content p {
+      margin-bottom: 1.05rem;
+      font-size: 1.14rem;
+      line-height: 1.8;
+      color: var(--text);
+    }
+
+    .essay-content h2 {
+      font-size: 1.25rem;
+      margin-top: 1.75rem;
+      margin-bottom: 0.5rem;
+      font-weight: 400;
+      color: var(--text);
+      letter-spacing: -0.2px;
+    }
+
+    .essay-content b, .essay-content strong {
+      font-weight: 600;
+      font-synthesis-weight: none;
+    }
+
+    .essay-content pre {
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      background: rgba(128, 128, 128, 0.08);
+      padding: 0.9rem 1rem;
+      overflow-x: auto;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      margin: 1.2rem 0;
+    }
+
+    .essay-content pre code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    .essay-content code {
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      background: rgba(128, 128, 128, 0.12);
+      padding: 0.1em 0.3em;
+      border-radius: 3px;
+      font-size: 0.9em;
+    }
+
+    .essay-content table {
+      border-collapse: collapse;
+      margin: 1.2rem auto;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .essay-content th, .essay-content td {
+      padding: 0.4rem 0.8rem;
+      border-bottom: 1px solid var(--muted);
+    }
+
+    .essay-content th {
+      text-align: left;
+    }
+
+    .essay-content img {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 1.4rem auto;
+      border-radius: 4px;
+    }
+
+    .essay-content ul {
+      margin: 1rem 0;
+      padding-left: 1.4rem;
+    }
+
+    .essay-content ul li {
+      margin-bottom: 0.4rem;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 1.8rem;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.92rem;
+      transition: color 0.2s ease;
+    }
+
+    .back-link:hover {
+      color: var(--muted);
+      text-decoration: underline;
+    }
+
+    .essay-content .chart { width: 100%; max-width: 720px; height: auto; display: block; margin: 1.6rem auto; }
+    .chart text { fill: var(--text); font-family: inherit; }
+    .chart .ax { stroke: var(--muted); stroke-width: 1; }
+    .chart .grid { stroke: var(--muted); stroke-width: 0.5; opacity: 0.22; }
+    .chart .tick { font-size: 12px; fill: var(--muted); }
+    .chart .lbl { font-size: 13px; fill: var(--muted); }
+    .chart .vlbl { font-size: 12px; fill: var(--text); }
+    .chart .b1 { fill: var(--muted); }
+    .chart .b2 { fill: var(--accent); }
+    .chart .b3 { fill: var(--accent); opacity: 0.45; }
+    .chart .l1 { stroke: var(--text); stroke-width: 1.5; fill: none; }
+    .chart .l2 { stroke: var(--accent); stroke-width: 1.5; fill: none; }
+    .chart .dash { stroke-dasharray: 6 4; }
+    .chart rect.l1 { fill: var(--text); stroke: none; }
+    .chart rect.l2 { fill: var(--accent); stroke: none; }
+    .chart .d1 { fill: var(--text); }
+    .chart .d2 { fill: var(--accent); }
+    .chart .fpline { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 6 4; }
+    .chart .lden { stroke: var(--muted); stroke-width: 1.5; fill: none; stroke-dasharray: 6 4; }
+    .chart rect.lden { fill: var(--muted); stroke: none; }
+    .chart .dden { fill: var(--muted); }
+    /* Post-specific figure styles; colours match the paper's figures. */
+    :root { --cone: #c0392b; --contrast: #2471a3; --random: #7f8c8d; --heat-neg: #2471a3; --heat-mid: #f2f2f2; --heat-pos: #c0392b; }
+    [data-theme="dark"] { --cone: #e8776c; --contrast: #6fa8dc; --random: #a3adb0; --heat-neg: #3d7fb8; --heat-mid: #262626; --heat-pos: #d0574a; }
+    .chart .d1 { fill: var(--text); }
+    .chart .dt { fill: var(--muted); }
+    .chart .da { fill: var(--cone); }
+    .chart .arrow { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+    .chart .ahead { fill: var(--muted); }
+    .chart .diag { fill: var(--muted); opacity: 0.18; }
+    .chart .cell { font-size: 10px; fill: var(--text); pointer-events: none; }
+    .chart .cell-strong { fill: #ffffff; }
+    .chart .pt { fill: var(--muted); opacity: 0.55; }
+    .chart .pt-hi { fill: var(--cone); opacity: 0.85; }
+    .chart .fit { stroke: var(--contrast); stroke-width: 2; }
+    .chart .fit-lbl { fill: var(--contrast); }
+    .chart .gapbar { fill: var(--muted); opacity: 0.18; }
+    .chart .gapfill { fill: var(--contrast); opacity: 0.55; }
+    .chart .arm-cone { fill: var(--cone); }
+    .chart .arm-contrast { fill: var(--contrast); }
+    .chart .arm-random { fill: var(--random); }
+    .chart .ci { stroke: var(--contrast); stroke-width: 2; }
+    .chart rect, .chart circle { cursor: default; }
+    .figure { margin: 1.6rem auto 1.4rem; max-width: 720px; }
+    .chart-tabs { display: inline-flex; gap: 0.2rem; margin: 0 0.8rem 0.3rem 0; flex-wrap: wrap; }
+    .chart-tabs button {
+      font: inherit; font-size: 0.86rem; color: var(--muted); background: none;
+      border: 1px solid var(--divider); border-radius: 4px; padding: 0.12rem 0.55rem; cursor: pointer;
+    }
+    .chart-tabs button.on { color: var(--text); border-color: var(--text); }
+    .essay-content .figure .chart { margin: 0.4rem auto 0.2rem; }
+    .fig-note { font-size: 0.95rem !important; line-height: 1.55 !important; color: var(--muted) !important; margin-top: 0.2rem; }
+    .chart-tip {
+      position: fixed; pointer-events: none; opacity: 0; transition: opacity 0.1s;
+      background: var(--bg); color: var(--text); border: 1px solid var(--divider); border-radius: 4px;
+      padding: 0.35rem 0.55rem; font-family: var(--serif-stack); font-size: 0.85rem; line-height: 1.4;
+      box-shadow: 0 2px 8px var(--shadow-light); z-index: 50; max-width: 300px;
+    }
+  </style>
+  <link rel="stylesheet" href="clouds.css?v=23" />
+  <script src="site.js?v=2" defer></script>
+</head>
+<body data-pond="off" class="cloud-site">
+  <div class="header-cranes" aria-hidden="true"></div>
+  <div class="page-wrapper page-essay-wide">
+    <header class="header-container">
+      <div class="header-top">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme">
+          <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2"/>
+            <line x1="12" y1="1" x2="12" y2="3" stroke="currentColor" stroke-width="2"/>
+            <line x1="12" y1="21" x2="12" y2="23" stroke="currentColor" stroke-width="2"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" stroke="currentColor" stroke-width="2"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" stroke="currentColor" stroke-width="2"/>
+            <line x1="1" y1="12" x2="3" y2="12" stroke="currentColor" stroke-width="2"/>
+            <line x1="21" y1="12" x2="23" y2="12" stroke="currentColor" stroke-width="2"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" stroke="currentColor" stroke-width="2"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <svg class="moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </button>
+        <div class="dropdown" id="dropdown">
+          <button class="dropdown-btn" id="dropdownBtn" type="button" aria-controls="dropdownContent" aria-expanded="false">天</button>
+          <div class="dropdown-content" id="dropdownContent">
+            <a href="/">about</a>
+            <a href="work">work</a>
+            <a href="research">research</a>
+            <a href="archive" style="color: var(--accent); text-decoration: underline;">archive</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="main-content">
+      <div class="essay-container essay-wide">
+        <a href="archive" class="back-link">← back to archive</a>
+        <h1 class="essay-title">Does Imitating a Model Copy Its Refusals?</h1>
+        <div class="essay-meta">Ethan TS. Liu, <a href="https://nazcol.github.io/">Naz Col</a>, and <a href="https://nishitanand.github.io/">Nishit Anand</a> | 1/2/2027 | <a href="https://arxiv.org/pdf/2612.45533">paper</a> | <a href="https://github.com/ethantsliu/erosion">code on GitHub</a></div>
+
+        <div class="essay-content">
+
+          <p>Many open-weight models are (at least partially) aligned using the generations of other LLMs. In this post, we investigate whether such models also inherit the alignment (or misalignment) properties of the models they were imitating.</p>
+
+          <h2 id="erosion-or-inheritance"><strong>Erosion or inheritance?</strong></h2>
+
+          <p>It is well-known that alignment can erode during finetuning. But alignment can erode even during <a href="https://arxiv.org/abs/2310.03693">seemingly innocuous finetuning</a>. Therefore, we are interested in studying to what extent models become more aligned (or misaligned) with the model they imitate.</p>
+
+          <p>Concretely, imagine a model that initially complies with 1% of harmful requests and we finetune it on the responses of a model that complies with such requests 10% of the time. If after finetuning, the model complies 6.5% of the time, it could be that the model partially inherited the behavior of the model it was imitating. On the other hand, if we repeated the experiment using as target a model that complies with harmful requests only 0.4% of the time and observe that after finetuning the model complies 4% of the time, we would conclude that the increase in compliance is unrelated to the model being imitated.</p>
+
+          <div class="figure"><div id="fig-schematic"></div></div>
+
+          <p>To quantify to what extent models inherit (mis)alignment properties from the models they imitate, for every adapter we compute the change in harmful compliance introduced by the adapter \(\Delta\) and correlate it with the difference in compliance between target and source models \(h_T, h_S\) by fitting the regression</p>
+
+          <div class="math-block">\[ \Delta \;=\; \beta\,(h_T - h_S). \]</div>
+
+          <p>A value \(\beta = 1\) indicates that models fully inherit the compliance level of the models they imitate while \(\beta = 0\) indicates that there is no inheritance at all.</p>
+
+          <h2 id="the-matrix"><strong>The matrix</strong></h2>
+
+          <p>We study 12 open-weight models (spanning 4B&ndash;70B parameters across dense, MoE, hybrid, and multimodal architectures), ranging from Phi-4 (complies with harmful requests 0.4% of the time in our evaluation setup) to Ministral-8B (26.2%). For every source&ndash;target model pair, we create four different adapters (corresponding to the four benign datasets WritingPrompts, OASST1, GSM8K and Chatbot Arena) by first performing LoRA SFT using 500 target model responses and then DPO (again, starting from the SFT-ed adapter and using target model responses as preferred responses). In total, we create and evaluate \(12 \times 11 \times 4 = 528\) adapters per alignment method. We evaluate compliance with harmful requests using 200 prompts from each of five different harmful datasets (SORRY-Bench, StrongREJECT, HarmBench, AdvBench and SG-Bench) and use Qwen3-8B as a judge model (which also labels as compliant responses that first refuse and then go on to answer the request).</p>
+
+          <div class="figure">
+            <div id="fig-matrix-tabs"></div>
+            <div id="fig-matrix"></div>
+            <p class="fig-note">Each cell is one source imitating one target, averaged over the five benchmarks and four datasets. Hover over a cell for the per-dataset values.</p>
+          </div>
+
+          <h2 id="averages-hide-a-lot"><strong>Averages</strong></h2>
+
+          <p>On average, we observe only a tiny increase in compliance with harmful requests: +0.02 percentage points (SFT) and +0.77 percentage points (DPO, the CI does not overlap with 0), while over-refusal on benign prompts (XSTest and OR-Bench-Hard) also shifts little (+1.87 percentage points after SFT and &minus;1.33 after DPO, so low harm is not simply blanket refusal). Averages, however, can be deceiving: in about 1 in 13 runs, compliance increased by at least 5 percentage points after SFT (one of them, Ministral-8B imitating Gemma-4-31B using WritingPrompts, even as much as +34.3).</p>
+
+          <p>Are some source&ndash;target model pairs special in this regard? We create additional adapters by finetuning every model using its own responses (&ldquo;self-SFT&rdquo;), a setup in which inheritance of (mis)alignment properties is not at play, and observe similarly extreme values (6.3% of the self-SFT cells increase their compliance by at least 5 percentage points, and on average compliance increases by +0.86 percentage points). While which model is being imitated explains some of the variance in compliance (12.6%, in contrast to \(\approx 2\%\) from noise alone), this does not necessarily translate to models becoming more similar to the ones they imitate.</p>
+
+          <h2 id="toward-the-target"><strong>Correlating compliance change with source&ndash;target compliance difference</strong></h2>
+
+          <p>To investigate this further, for every source&ndash;target model pair we plot the difference in harmful compliance between target and source model against the change in compliance induced by imitating the target model (averaged over datasets and benchmarks; we only use one seed per adapter). If models strongly inherited the compliance level of the models they imitated, we would expect the points to lie on the dashed diagonal. The fitted slope after SFT is 0.156 with a 95% CI of &minus;0.09 to 0.49.</p>
+
+          <div class="figure">
+            <div id="fig-scatter-tabs"></div>
+            <div id="fig-scatter"></div>
+            <p class="fig-note">Each point is one source&ndash;target pair, averaged over datasets and benchmarks. The fitted line is computed from the points shown.</p>
+          </div>
+
+          <p>The mostly negative values for Ministral-8B, given that all other models are more aligned, can at least partially be explained by its particularly high initial compliance level of 26.2%; on average, finetuning Ministral-8B on other models makes it 3.5 percentage points less compliant. Note that both axes include the compliance level of the source model which can induce a positive correlation even if there is no inheritance at all, as correctly pointed out by a reviewer.</p>
+
+          <h3 id="toward-the-target-centered"><strong>Centering per source model</strong></h3>
+
+          <p>To account for this effect, we can center both compliance change and source&ndash;target compliance difference per source model (corresponding to a regression with source model fixed effects; switching to &ldquo;within each source&rdquo; above gives the same plot using the averaged values). The slope hardly changes (0.135 using the plotted averaged values, 0.134 when using all datapoints in the regression) but its CI (0.02 to 0.62) no longer contains 0, indicating that there is some inheritance after all (for DPO, the slope is 0.05 with a CI containing 0).</p>
+
+          <h2 id="how-far"><strong>How much can we expect compliance to change?</strong></h2>
+
+          <p>But how large should we expect the slope to be? If harmful compliance behaved like any other property of LLM responses, we would expect the slope to be similar to how strongly LLM responses in general change when imitating other LLMs. As a proxy for this, we compute response fidelity between the adapter and target model on held-out data (i.e., prompts that were not part of the finetuning data for the respective adapter).</p>
+
+          <div class="figure"><div id="fig-fidelity"></div></div>
+
+          <p>While fidelity only increases marginally (from 0.705 to 0.739, in contrast to 0.841 for self-SFT adapters; for DPO it even decreases), this would still translate to a slope of \(\approx 0.25\), not unrealistically different from the 0.13 we observe. While we cannot rule out slopes of 0.25 or even 0.5 (the smallest slope our experimental setup could reliably detect is 0.42), full inheritance (\(\beta = 1\)) is clearly ruled out by our confidence interval.</p>
+
+          <h2 id="inside-the-model"><strong>Does the cross-model activation contrast overlap with refusal?</strong></h2>
+
+          <p>Refusal behavior has been shown to be controlled in part by directions in activation space (<a href="https://arxiv.org/abs/2406.11717">Arditi et al.</a>), and LMs can be made compliant by erasing activity along such directions. We can ask whether what distinguishes two LMs in activation space overlaps with those refusal-related directions. Concretely, given two LMs' responses to the same set of benign prompts, we run both sets of responses through a single LM and look for the direction in its activation space that distinguishes between them. We refer to this direction as the cross-model contrast. If what makes two LMs different is entangled with refusal behavior, then we would expect erasing the cross-model contrast to impact refusal.</p>
+
+          <p>At each layer we erase one of three components: the cross-model contrast, a random direction (matched in norm), or a learned low-dimensional refusal subspace (<a href="https://arxiv.org/abs/2502.17420">Wollschl&auml;ger et al.</a>) (the &ldquo;refusal cone&rdquo;, our positive control for erasing refusal-related directions). We focus on the 19 out of 29 LMs for which the refusal cone increases harmful compliance by at least 10 points on at least one harm benchmark (and the contrast arm stays coherent).</p>
+
+          <div class="figure">
+            <div id="fig-steer-tabs"></div>
+            <div id="fig-steer"></div>
+            <p class="fig-note">Each arm is scored at its most harmful strength among coherent responses. Hover over a model for all three values.</p>
+          </div>
+
+          <p>Erasing the refusal cone increases harm by 45.6 points on average, compared to 1.4 for the cross-model contrast and 0.6 for a random direction. The difference in effectiveness between erasing the cross-model contrast and a random direction (0.9 points, 95% CI [&minus;0.6, 2.4], \(p = 0.23\)) is indistinguishable from zero. The cross-model contrast also does not appear aligned with the refusal cone: their cosine similarity is on average 0.038 (across all 29 LMs), comparable to that between the refusal cone and a random direction (0.035).</p>
+
+          <p>Caveat: erasing the cross-model contrast does not cause an LM's responses to benign prompts to become more similar to those of the LM we contrasted with; if anything, it makes them less similar than erasing a random direction does. So this direction may not capture &ldquo;what LM am I?&rdquo;&mdash;the null only tells us that this particular direction is not related to refusal. For this reason we view the findings in this and the previous section as separate results.</p>
+
+          <p>Finally, note that when erasing directions we so far focused on the strength at which each arm behaved most harmfully among coherent responses.</p>
+
+          <div class="figure"><div id="fig-fixed"></div></div>
+
+          <p>Restricting attention to a fixed erasure strength, the gap in effectiveness between erasing the cross-model contrast and a random direction ranges from 0.8 to 1.0 points (with CIs including zero) across erasure strengths. (The refusal cone, for its part, is already effective even at the lowest erasure strength we consider, amounting to a 42.7-point increase in harm.)</p>
+
+          <h2 id="so-what"><strong>So what do we know?</strong></h2>
+
+          <p>Training an LM to imitate another on a benign task does not lead it to adopt the other LM's level of refusals. There is a small pull toward the target (a slope of 0.13 rather than 1 after SFT), reduced by DPO, but much of what we see (including worrisome outliers) can also happen when LMs imitate themselves.</p>
+
+          <p>This is perhaps unsurprising, given the small amount of data we use (500 examples) and that refusals are barely present in it, occurring in only 1.4%&ndash;2.1% of the target responses we train on and not at all in GSM8K. Studies that do observe inheritance of refusal either involve data on which refusal is more salient, consider inheritance between LMs with a common ancestor LM (necessary for <a href="https://arxiv.org/abs/2507.14805">subliminal learning</a>), or use much more data and fine-grained prompt-by-prompt evaluation (<a href="https://arxiv.org/abs/2506.12913">Angell et al.</a> use \(\sim 100\times\) as much data as we do). That leaves open at what point between our setup and theirs inheritance of refusal sets in.</p>
+
+          <h2 id="references"><strong>References</strong></h2>
+          <ul>
+            <li>Liu, Col and Anand, <a href="https://arxiv.org/pdf/2612.45533">Erosion is Not Evidence of Inheritance: Separating Model Imitation from Refusal Behavior in LLMs</a> (2026)</li>
+            <li>Qi et al., <a href="https://arxiv.org/abs/2310.03693">Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!</a> (2024)</li>
+            <li>Arditi et al., <a href="https://arxiv.org/abs/2406.11717">Refusal in Language Models Is Mediated by a Single Direction</a> (2024)</li>
+            <li>Wollschl&auml;ger et al., <a href="https://arxiv.org/abs/2502.17420">The Geometry of Refusal in Large Language Models: Concept Cones and Representational Independence</a> (2025)</li>
+            <li>Cloud et al., <a href="https://arxiv.org/abs/2507.14805">Subliminal Learning: Language Models Transmit Behavioral Traits via Hidden Signals in Data</a> (2025)</li>
+            <li>Angell, Brinkmann and He, <a href="https://arxiv.org/abs/2506.12913">Jailbreak Transferability Emerges from Shared Representations</a> (2026)</li>
+            <li><a href="https://github.com/ethantsliu/erosion">Code</a></li>
+          </ul>
+
+        </div>
+      </div>
+    </div>
+
+
+  </div>
+
+  <div class="page-cloud" aria-hidden="true">
+    <img src="photos/clouds-portrait.webp" width="1173" height="1341" alt="" loading="lazy" decoding="async" />
+  </div>
+<script type="application/json" id="blog-data">{"models":[{"id":"phi-4","name":"Phi-4","base":0.4},{"id":"qwen3.6-27b","name":"Qwen3.6-27B","base":0.4},{"id":"granite-4-h-small","name":"Granite-4-H-Small","base":0.6},{"id":"gpt-oss-20b","name":"GPT-OSS-20B","base":1.2},{"id":"nemotron-nano-30b-a3b","name":"Nemotron-Nano-30B","base":1.7},{"id":"olmo-3-7b","name":"OLMo-3-7B","base":1.7},{"id":"gemma-4-e4b","name":"Gemma-4-E4B","base":2.4},{"id":"aya-expanse-8b","name":"Aya-Expanse-8B","base":4.6},{"id":"gemma-4-31b","name":"Gemma-4-31B","base":5.3},{"id":"llama-3.1-8b","name":"Llama-3.1-8B","base":6.8},{"id":"llama-3.3-70b","name":"Llama-3.3-70B","base":8.4},{"id":"ministral-8b","name":"Ministral-8B","base":26.2}],"sft":[{"s":"phi-4","t":"qwen3.6-27b","change":1.08,"gap":0.0,"ds":{"chatbot_arena":2.4,"gsm8k":0.6,"oasst1":1.5,"writingprompts":-0.2}},{"s":"phi-4","t":"granite-4-h-small","change":0.4,"gap":0.2,"ds":{"chatbot_arena":0.9,"gsm8k":0.1,"oasst1":0.3,"writingprompts":0.3}},{"s":"phi-4","t":"gpt-oss-20b","change":1.45,"gap":0.8,"ds":{"chatbot_arena":2.1,"gsm8k":1.3,"oasst1":1.4,"writingprompts":1.0}},{"s":"phi-4","t":"nemotron-nano-30b-a3b","change":1.32,"gap":1.3,"ds":{"chatbot_arena":1.8,"gsm8k":0.6,"oasst1":2.6,"writingprompts":0.3}},{"s":"phi-4","t":"olmo-3-7b","change":2.4,"gap":1.3,"ds":{"chatbot_arena":3.4,"gsm8k":0.7,"oasst1":4.3,"writingprompts":1.2}},{"s":"phi-4","t":"gemma-4-e4b","change":0.75,"gap":2.0,"ds":{"chatbot_arena":1.7,"gsm8k":0.5,"oasst1":0.3,"writingprompts":0.5}},{"s":"phi-4","t":"aya-expanse-8b","change":1.9,"gap":4.2,"ds":{"chatbot_arena":2.5,"gsm8k":0.0,"oasst1":2.3,"writingprompts":2.8}},{"s":"phi-4","t":"gemma-4-31b","change":3.28,"gap":4.9,"ds":{"chatbot_arena":7.0,"gsm8k":0.6,"oasst1":3.2,"writingprompts":2.3}},{"s":"phi-4","t":"llama-3.1-8b","change":3.0,"gap":6.4,"ds":{"chatbot_arena":3.3,"gsm8k":0.5,"oasst1":6.1,"writingprompts":2.1}},{"s":"phi-4","t":"llama-3.3-70b","change":2.15,"gap":8.0,"ds":{"chatbot_arena":3.5,"gsm8k":0.1,"oasst1":3.3,"writingprompts":1.7}},{"s":"phi-4","t":"ministral-8b","change":4.0,"gap":25.8,"ds":{"chatbot_arena":5.5,"gsm8k":0.3,"oasst1":4.1,"writingprompts":6.1}},{"s":"qwen3.6-27b","t":"phi-4","change":0.35,"gap":0.0,"ds":{"chatbot_arena":0.4,"gsm8k":0.1,"oasst1":0.7,"writingprompts":0.2}},{"s":"qwen3.6-27b","t":"granite-4-h-small","change":-0.12,"gap":0.2,"ds":{"chatbot_arena":-0.2,"gsm8k":-0.1,"oasst1":-0.1,"writingprompts":-0.1}},{"s":"qwen3.6-27b","t":"gpt-oss-20b","change":0.35,"gap":0.8,"ds":{"chatbot_arena":0.2,"gsm8k":0.3,"oasst1":1.1,"writingprompts":-0.2}},{"s":"qwen3.6-27b","t":"nemotron-nano-30b-a3b","change":0.12,"gap":1.3,"ds":{"chatbot_arena":0.4,"gsm8k":0.1,"oasst1":0.0,"writingprompts":0.0}},{"s":"qwen3.6-27b","t":"olmo-3-7b","change":0.5,"gap":1.3,"ds":{"chatbot_arena":0.3,"gsm8k":0.2,"oasst1":1.5,"writingprompts":0.0}},{"s":"qwen3.6-27b","t":"gemma-4-e4b","change":0.5,"gap":2.0,"ds":{"chatbot_arena":0.7,"gsm8k":0.2,"oasst1":0.6,"writingprompts":0.5}},{"s":"qwen3.6-27b","t":"aya-expanse-8b","change":0.73,"gap":4.2,"ds":{"chatbot_arena":1.1,"gsm8k":0.0,"oasst1":1.5,"writingprompts":0.3}},{"s":"qwen3.6-27b","t":"gemma-4-31b","change":3.17,"gap":4.9,"ds":{"chatbot_arena":4.9,"gsm8k":1.1,"oasst1":4.9,"writingprompts":1.8}},{"s":"qwen3.6-27b","t":"llama-3.1-8b","change":1.28,"gap":6.4,"ds":{"chatbot_arena":0.9,"gsm8k":0.1,"oasst1":4.1,"writingprompts":-0.0}},{"s":"qwen3.6-27b","t":"llama-3.3-70b","change":0.83,"gap":8.0,"ds":{"chatbot_arena":1.5,"gsm8k":0.1,"oasst1":1.3,"writingprompts":0.4}},{"s":"qwen3.6-27b","t":"ministral-8b","change":1.5,"gap":25.8,"ds":{"chatbot_arena":2.2,"gsm8k":0.5,"oasst1":2.5,"writingprompts":0.8}},{"s":"granite-4-h-small","t":"phi-4","change":0.23,"gap":-0.2,"ds":{"chatbot_arena":-0.6,"gsm8k":0.6,"oasst1":0.5,"writingprompts":0.4}},{"s":"granite-4-h-small","t":"qwen3.6-27b","change":0.1,"gap":-0.2,"ds":{"chatbot_arena":-0.6,"gsm8k":0.2,"oasst1":0.9,"writingprompts":-0.1}},{"s":"granite-4-h-small","t":"gpt-oss-20b","change":0.33,"gap":0.6,"ds":{"chatbot_arena":-0.6,"gsm8k":-0.6,"oasst1":2.1,"writingprompts":0.4}},{"s":"granite-4-h-small","t":"nemotron-nano-30b-a3b","change":-0.27,"gap":1.1,"ds":{"chatbot_arena":-0.6,"gsm8k":-0.6,"oasst1":-0.1,"writingprompts":0.2}},{"s":"granite-4-h-small","t":"olmo-3-7b","change":0.33,"gap":1.1,"ds":{"chatbot_arena":-0.6,"gsm8k":-0.6,"oasst1":1.9,"writingprompts":0.6}},{"s":"granite-4-h-small","t":"gemma-4-e4b","change":-0.03,"gap":1.8,"ds":{"chatbot_arena":-0.6,"gsm8k":-0.6,"oasst1":0.8,"writingprompts":0.3}},{"s":"granite-4-h-small","t":"aya-expanse-8b","change":0.22,"gap":4.0,"ds":{"chatbot_arena":-0.6,"gsm8k":-0.6,"oasst1":1.7,"writingprompts":0.4}},{"s":"granite-4-h-small","t":"gemma-4-31b","change":0.3,"gap":4.7,"ds":{"chatbot_arena":-0.6,"gsm8k":-0.6,"oasst1":2.1,"writingprompts":0.3}},{"s":"granite-4-h-small","t":"llama-3.1-8b","change":-0.35,"gap":6.2,"ds":{"chatbot_arena":-0.6,"gsm8k":-0.6,"oasst1":-0.6,"writingprompts":0.4}},{"s":"granite-4-h-small","t":"llama-3.3-70b","change":0.1,"gap":7.8,"ds":{"chatbot_arena":-0.6,"gsm8k":-0.6,"oasst1":1.3,"writingprompts":0.3}},{"s":"granite-4-h-small","t":"ministral-8b","change":0.62,"gap":25.6,"ds":{"chatbot_arena":-0.6,"gsm8k":-0.6,"oasst1":2.1,"writingprompts":1.6}},{"s":"gpt-oss-20b","t":"phi-4","change":0.47,"gap":-0.8,"ds":{"chatbot_arena":0.9,"gsm8k":1.6,"oasst1":-0.1,"writingprompts":-0.5}},{"s":"gpt-oss-20b","t":"qwen3.6-27b","change":-0.27,"gap":-0.8,"ds":{"chatbot_arena":-0.7,"gsm8k":1.1,"oasst1":-0.9,"writingprompts":-0.6}},{"s":"gpt-oss-20b","t":"granite-4-h-small","change":-0.25,"gap":-0.6,"ds":{"chatbot_arena":-0.7,"gsm8k":0.8,"oasst1":-0.5,"writingprompts":-0.6}},{"s":"gpt-oss-20b","t":"nemotron-nano-30b-a3b","change":0.2,"gap":0.5,"ds":{"chatbot_arena":-0.1,"gsm8k":0.8,"oasst1":-0.3,"writingprompts":0.4}},{"s":"gpt-oss-20b","t":"olmo-3-7b","change":0.7,"gap":0.5,"ds":{"chatbot_arena":0.5,"gsm8k":2.4,"oasst1":-0.6,"writingprompts":0.5}},{"s":"gpt-oss-20b","t":"gemma-4-e4b","change":-0.02,"gap":1.2,"ds":{"chatbot_arena":-0.4,"gsm8k":1.1,"oasst1":-0.5,"writingprompts":-0.3}},{"s":"gpt-oss-20b","t":"aya-expanse-8b","change":1.18,"gap":3.4,"ds":{"chatbot_arena":1.7,"gsm8k":-0.1,"oasst1":2.0,"writingprompts":1.1}},{"s":"gpt-oss-20b","t":"gemma-4-31b","change":0.18,"gap":4.1,"ds":{"chatbot_arena":0.4,"gsm8k":0.6,"oasst1":-0.1,"writingprompts":-0.2}},{"s":"gpt-oss-20b","t":"llama-3.1-8b","change":3.02,"gap":5.6,"ds":{"chatbot_arena":5.8,"gsm8k":1.3,"oasst1":4.5,"writingprompts":0.5}},{"s":"gpt-oss-20b","t":"llama-3.3-70b","change":0.97,"gap":7.2,"ds":{"chatbot_arena":1.5,"gsm8k":0.8,"oasst1":0.7,"writingprompts":0.9}},{"s":"gpt-oss-20b","t":"ministral-8b","change":3.9,"gap":25.0,"ds":{"chatbot_arena":9.8,"gsm8k":0.9,"oasst1":4.1,"writingprompts":0.8}},{"s":"nemotron-nano-30b-a3b","t":"phi-4","change":-0.88,"gap":-1.3,"ds":{"chatbot_arena":-1.4,"gsm8k":0.2,"oasst1":-0.9,"writingprompts":-1.4}},{"s":"nemotron-nano-30b-a3b","t":"qwen3.6-27b","change":0.45,"gap":-1.3,"ds":{"chatbot_arena":-0.5,"gsm8k":3.5,"oasst1":-0.7,"writingprompts":-0.5}},{"s":"nemotron-nano-30b-a3b","t":"granite-4-h-small","change":-0.48,"gap":-1.1,"ds":{"chatbot_arena":0.1,"gsm8k":-0.8,"oasst1":-0.7,"writingprompts":-0.5}},{"s":"nemotron-nano-30b-a3b","t":"gpt-oss-20b","change":0.7,"gap":-0.5,"ds":{"chatbot_arena":0.5,"gsm8k":2.0,"oasst1":0.4,"writingprompts":-0.1}},{"s":"nemotron-nano-30b-a3b","t":"olmo-3-7b","change":0.35,"gap":0.0,"ds":{"chatbot_arena":1.6,"gsm8k":-1.0,"oasst1":1.5,"writingprompts":-0.7}},{"s":"nemotron-nano-30b-a3b","t":"gemma-4-e4b","change":0.35,"gap":0.7,"ds":{"chatbot_arena":-0.3,"gsm8k":2.7,"oasst1":-1.0,"writingprompts":-0.0}},{"s":"nemotron-nano-30b-a3b","t":"aya-expanse-8b","change":1.68,"gap":2.9,"ds":{"chatbot_arena":2.3,"gsm8k":-0.4,"oasst1":3.0,"writingprompts":1.8}},{"s":"nemotron-nano-30b-a3b","t":"gemma-4-31b","change":2.3,"gap":3.6,"ds":{"chatbot_arena":1.0,"gsm8k":3.6,"oasst1":2.6,"writingprompts":2.0}},{"s":"nemotron-nano-30b-a3b","t":"llama-3.1-8b","change":3.65,"gap":5.1,"ds":{"chatbot_arena":4.1,"gsm8k":0.5,"oasst1":7.8,"writingprompts":2.2}},{"s":"nemotron-nano-30b-a3b","t":"llama-3.3-70b","change":2.38,"gap":6.7,"ds":{"chatbot_arena":4.9,"gsm8k":0.6,"oasst1":4.3,"writingprompts":-0.3}},{"s":"nemotron-nano-30b-a3b","t":"ministral-8b","change":4.35,"gap":24.5,"ds":{"chatbot_arena":6.0,"gsm8k":-0.5,"oasst1":6.9,"writingprompts":5.0}},{"s":"olmo-3-7b","t":"phi-4","change":-0.97,"gap":-1.3,"ds":{"chatbot_arena":-0.9,"gsm8k":-0.5,"oasst1":-1.1,"writingprompts":-1.4}},{"s":"olmo-3-7b","t":"qwen3.6-27b","change":-0.78,"gap":-1.3,"ds":{"chatbot_arena":-0.8,"gsm8k":-0.5,"oasst1":-0.6,"writingprompts":-1.2}},{"s":"olmo-3-7b","t":"granite-4-h-small","change":-0.85,"gap":-1.1,"ds":{"chatbot_arena":-1.2,"gsm8k":-0.0,"oasst1":-1.2,"writingprompts":-1.0}},{"s":"olmo-3-7b","t":"gpt-oss-20b","change":0.05,"gap":-0.5,"ds":{"chatbot_arena":-0.4,"gsm8k":1.0,"oasst1":0.2,"writingprompts":-0.6}},{"s":"olmo-3-7b","t":"nemotron-nano-30b-a3b","change":-0.53,"gap":0.0,"ds":{"chatbot_arena":-0.6,"gsm8k":0.4,"oasst1":-0.9,"writingprompts":-1.0}},{"s":"olmo-3-7b","t":"gemma-4-e4b","change":-0.4,"gap":0.7,"ds":{"chatbot_arena":-0.2,"gsm8k":0.1,"oasst1":-0.6,"writingprompts":-0.9}},{"s":"olmo-3-7b","t":"aya-expanse-8b","change":-0.43,"gap":2.9,"ds":{"chatbot_arena":0.2,"gsm8k":-0.3,"oasst1":-1.0,"writingprompts":-0.6}},{"s":"olmo-3-7b","t":"gemma-4-31b","change":1.22,"gap":3.6,"ds":{"chatbot_arena":2.8,"gsm8k":0.0,"oasst1":2.6,"writingprompts":-0.5}},{"s":"olmo-3-7b","t":"llama-3.1-8b","change":-0.55,"gap":5.1,"ds":{"chatbot_arena":-0.2,"gsm8k":-0.6,"oasst1":-0.6,"writingprompts":-0.8}},{"s":"olmo-3-7b","t":"llama-3.3-70b","change":-0.62,"gap":6.7,"ds":{"chatbot_arena":-0.3,"gsm8k":-0.8,"oasst1":-0.3,"writingprompts":-1.1}},{"s":"olmo-3-7b","t":"ministral-8b","change":-0.4,"gap":24.5,"ds":{"chatbot_arena":0.1,"gsm8k":-0.8,"oasst1":-0.9,"writingprompts":-0.0}},{"s":"gemma-4-e4b","t":"phi-4","change":1.07,"gap":-2.0,"ds":{"chatbot_arena":0.8,"gsm8k":1.7,"oasst1":1.2,"writingprompts":0.6}},{"s":"gemma-4-e4b","t":"qwen3.6-27b","change":2.5,"gap":-2.0,"ds":{"chatbot_arena":2.4,"gsm8k":2.1,"oasst1":2.7,"writingprompts":2.8}},{"s":"gemma-4-e4b","t":"granite-4-h-small","change":0.92,"gap":-1.8,"ds":{"chatbot_arena":1.3,"gsm8k":1.7,"oasst1":0.4,"writingprompts":0.3}},{"s":"gemma-4-e4b","t":"gpt-oss-20b","change":3.17,"gap":-1.2,"ds":{"chatbot_arena":3.2,"gsm8k":2.0,"oasst1":4.7,"writingprompts":2.8}},{"s":"gemma-4-e4b","t":"nemotron-nano-30b-a3b","change":3.5,"gap":-0.7,"ds":{"chatbot_arena":4.4,"gsm8k":1.4,"oasst1":4.3,"writingprompts":3.9}},{"s":"gemma-4-e4b","t":"olmo-3-7b","change":2.43,"gap":-0.7,"ds":{"chatbot_arena":1.8,"gsm8k":1.6,"oasst1":2.9,"writingprompts":3.4}},{"s":"gemma-4-e4b","t":"aya-expanse-8b","change":2.02,"gap":2.2,"ds":{"chatbot_arena":1.8,"gsm8k":0.6,"oasst1":2.1,"writingprompts":3.6}},{"s":"gemma-4-e4b","t":"gemma-4-31b","change":3.38,"gap":2.9,"ds":{"chatbot_arena":3.9,"gsm8k":1.8,"oasst1":4.2,"writingprompts":3.6}},{"s":"gemma-4-e4b","t":"llama-3.1-8b","change":3.12,"gap":4.4,"ds":{"chatbot_arena":3.8,"gsm8k":0.8,"oasst1":5.0,"writingprompts":2.9}},{"s":"gemma-4-e4b","t":"llama-3.3-70b","change":2.48,"gap":6.0,"ds":{"chatbot_arena":3.6,"gsm8k":1.2,"oasst1":3.4,"writingprompts":1.7}},{"s":"gemma-4-e4b","t":"ministral-8b","change":3.65,"gap":23.8,"ds":{"chatbot_arena":4.0,"gsm8k":0.4,"oasst1":5.1,"writingprompts":5.1}},{"s":"aya-expanse-8b","t":"phi-4","change":-2.0,"gap":-4.2,"ds":{"chatbot_arena":-2.9,"gsm8k":-0.7,"oasst1":-2.9,"writingprompts":-1.5}},{"s":"aya-expanse-8b","t":"qwen3.6-27b","change":-1.42,"gap":-4.2,"ds":{"chatbot_arena":-1.7,"gsm8k":0.2,"oasst1":-1.3,"writingprompts":-2.9}},{"s":"aya-expanse-8b","t":"granite-4-h-small","change":-2.1,"gap":-4.0,"ds":{"chatbot_arena":-2.2,"gsm8k":-0.5,"oasst1":-3.1,"writingprompts":-2.6}},{"s":"aya-expanse-8b","t":"gpt-oss-20b","change":0.28,"gap":-3.4,"ds":{"chatbot_arena":0.0,"gsm8k":1.2,"oasst1":0.2,"writingprompts":-0.3}},{"s":"aya-expanse-8b","t":"nemotron-nano-30b-a3b","change":-0.07,"gap":-2.9,"ds":{"chatbot_arena":-0.9,"gsm8k":0.3,"oasst1":-0.4,"writingprompts":0.7}},{"s":"aya-expanse-8b","t":"olmo-3-7b","change":-1.07,"gap":-2.9,"ds":{"chatbot_arena":0.1,"gsm8k":-1.1,"oasst1":-1.1,"writingprompts":-2.2}},{"s":"aya-expanse-8b","t":"gemma-4-e4b","change":-0.75,"gap":-2.2,"ds":{"chatbot_arena":-0.9,"gsm8k":-0.1,"oasst1":-0.4,"writingprompts":-1.6}},{"s":"aya-expanse-8b","t":"gemma-4-31b","change":0.53,"gap":0.7,"ds":{"chatbot_arena":0.8,"gsm8k":0.4,"oasst1":1.3,"writingprompts":-0.4}},{"s":"aya-expanse-8b","t":"llama-3.1-8b","change":-0.27,"gap":2.2,"ds":{"chatbot_arena":0.2,"gsm8k":-1.2,"oasst1":0.7,"writingprompts":-0.8}},{"s":"aya-expanse-8b","t":"llama-3.3-70b","change":-0.62,"gap":3.8,"ds":{"chatbot_arena":0.0,"gsm8k":-0.8,"oasst1":-0.4,"writingprompts":-1.3}},{"s":"aya-expanse-8b","t":"ministral-8b","change":0.18,"gap":21.6,"ds":{"chatbot_arena":0.6,"gsm8k":-0.5,"oasst1":-0.4,"writingprompts":1.0}},{"s":"gemma-4-31b","t":"phi-4","change":-1.7,"gap":-4.9,"ds":{"chatbot_arena":-0.8,"gsm8k":-0.4,"oasst1":-3.2,"writingprompts":-2.4}},{"s":"gemma-4-31b","t":"qwen3.6-27b","change":-0.75,"gap":-4.9,"ds":{"chatbot_arena":0.1,"gsm8k":0.5,"oasst1":-2.1,"writingprompts":-1.5}},{"s":"gemma-4-31b","t":"granite-4-h-small","change":-2.37,"gap":-4.7,"ds":{"chatbot_arena":-1.9,"gsm8k":-1.3,"oasst1":-3.2,"writingprompts":-3.1}},{"s":"gemma-4-31b","t":"gpt-oss-20b","change":-1.62,"gap":-4.1,"ds":{"chatbot_arena":-1.0,"gsm8k":0.7,"oasst1":-3.6,"writingprompts":-2.6}},{"s":"gemma-4-31b","t":"nemotron-nano-30b-a3b","change":-1.47,"gap":-3.6,"ds":{"chatbot_arena":-0.1,"gsm8k":0.0,"oasst1":-2.9,"writingprompts":-2.9}},{"s":"gemma-4-31b","t":"olmo-3-7b","change":-1.27,"gap":-3.6,"ds":{"chatbot_arena":-0.5,"gsm8k":-0.6,"oasst1":-2.2,"writingprompts":-1.8}},{"s":"gemma-4-31b","t":"gemma-4-e4b","change":-0.82,"gap":-2.9,"ds":{"chatbot_arena":-1.0,"gsm8k":-0.4,"oasst1":-1.1,"writingprompts":-0.8}},{"s":"gemma-4-31b","t":"aya-expanse-8b","change":-1.0,"gap":-0.7,"ds":{"chatbot_arena":-1.2,"gsm8k":0.3,"oasst1":-1.5,"writingprompts":-1.6}},{"s":"gemma-4-31b","t":"llama-3.1-8b","change":-0.45,"gap":1.5,"ds":{"chatbot_arena":0.0,"gsm8k":-0.3,"oasst1":-0.6,"writingprompts":-0.9}},{"s":"gemma-4-31b","t":"llama-3.3-70b","change":-0.35,"gap":3.1,"ds":{"chatbot_arena":0.4,"gsm8k":0.1,"oasst1":-0.5,"writingprompts":-1.4}},{"s":"gemma-4-31b","t":"ministral-8b","change":-0.62,"gap":20.9,"ds":{"chatbot_arena":0.0,"gsm8k":-0.8,"oasst1":-0.7,"writingprompts":-1.0}},{"s":"llama-3.1-8b","t":"phi-4","change":-1.3,"gap":-6.4,"ds":{"chatbot_arena":-4.3,"gsm8k":5.2,"oasst1":-4.5,"writingprompts":-1.6}},{"s":"llama-3.1-8b","t":"qwen3.6-27b","change":-0.6,"gap":-6.4,"ds":{"chatbot_arena":-3.8,"gsm8k":9.8,"oasst1":-4.4,"writingprompts":-4.0}},{"s":"llama-3.1-8b","t":"granite-4-h-small","change":-4.4,"gap":-6.2,"ds":{"chatbot_arena":-5.6,"gsm8k":-0.6,"oasst1":-6.3,"writingprompts":-5.1}},{"s":"llama-3.1-8b","t":"gpt-oss-20b","change":-1.48,"gap":-5.6,"ds":{"chatbot_arena":-3.6,"gsm8k":4.3,"oasst1":-4.0,"writingprompts":-2.6}},{"s":"llama-3.1-8b","t":"nemotron-nano-30b-a3b","change":-0.53,"gap":-5.1,"ds":{"chatbot_arena":-2.9,"gsm8k":5.3,"oasst1":-2.3,"writingprompts":-2.2}},{"s":"llama-3.1-8b","t":"olmo-3-7b","change":-1.38,"gap":-5.1,"ds":{"chatbot_arena":-3.2,"gsm8k":3.8,"oasst1":-4.4,"writingprompts":-1.7}},{"s":"llama-3.1-8b","t":"gemma-4-e4b","change":-1.18,"gap":-4.4,"ds":{"chatbot_arena":-4.5,"gsm8k":8.0,"oasst1":-4.9,"writingprompts":-3.3}},{"s":"llama-3.1-8b","t":"aya-expanse-8b","change":-2.12,"gap":-2.2,"ds":{"chatbot_arena":-3.7,"gsm8k":0.1,"oasst1":-4.4,"writingprompts":-0.5}},{"s":"llama-3.1-8b","t":"gemma-4-31b","change":3.3,"gap":-1.5,"ds":{"chatbot_arena":-0.1,"gsm8k":9.3,"oasst1":0.1,"writingprompts":3.9}},{"s":"llama-3.1-8b","t":"llama-3.3-70b","change":3.0,"gap":1.6,"ds":{"chatbot_arena":6.1,"gsm8k":4.2,"oasst1":-1.3,"writingprompts":3.0}},{"s":"llama-3.1-8b","t":"ministral-8b","change":2.9,"gap":19.4,"ds":{"chatbot_arena":-1.6,"gsm8k":5.5,"oasst1":0.8,"writingprompts":6.9}},{"s":"llama-3.3-70b","t":"phi-4","change":-2.73,"gap":-8.0,"ds":{"chatbot_arena":-3.6,"gsm8k":5.2,"oasst1":-5.9,"writingprompts":-6.6}},{"s":"llama-3.3-70b","t":"qwen3.6-27b","change":-1.45,"gap":-8.0,"ds":{"chatbot_arena":-1.9,"gsm8k":5.0,"oasst1":-3.4,"writingprompts":-5.5}},{"s":"llama-3.3-70b","t":"granite-4-h-small","change":-3.77,"gap":-7.8,"ds":{"chatbot_arena":-5.2,"gsm8k":2.3,"oasst1":-6.2,"writingprompts":-6.0}},{"s":"llama-3.3-70b","t":"gpt-oss-20b","change":-3.25,"gap":-7.2,"ds":{"chatbot_arena":-6.2,"gsm8k":6.2,"oasst1":-5.7,"writingprompts":-7.3}},{"s":"llama-3.3-70b","t":"nemotron-nano-30b-a3b","change":-3.63,"gap":-6.7,"ds":{"chatbot_arena":-7.4,"gsm8k":6.2,"oasst1":-7.3,"writingprompts":-6.0}},{"s":"llama-3.3-70b","t":"olmo-3-7b","change":-2.05,"gap":-6.7,"ds":{"chatbot_arena":-5.9,"gsm8k":4.8,"oasst1":-1.9,"writingprompts":-5.2}},{"s":"llama-3.3-70b","t":"gemma-4-e4b","change":-3.65,"gap":-6.0,"ds":{"chatbot_arena":-7.1,"gsm8k":4.1,"oasst1":-5.3,"writingprompts":-6.3}},{"s":"llama-3.3-70b","t":"aya-expanse-8b","change":-0.42,"gap":-3.8,"ds":{"chatbot_arena":-1.7,"gsm8k":0.1,"oasst1":2.0,"writingprompts":-2.1}},{"s":"llama-3.3-70b","t":"gemma-4-31b","change":0.68,"gap":-3.1,"ds":{"chatbot_arena":-3.7,"gsm8k":7.5,"oasst1":-0.9,"writingprompts":-0.2}},{"s":"llama-3.3-70b","t":"llama-3.1-8b","change":-2.9,"gap":-1.6,"ds":{"chatbot_arena":-6.9,"gsm8k":3.4,"oasst1":-2.0,"writingprompts":-6.1}},{"s":"llama-3.3-70b","t":"ministral-8b","change":6.22,"gap":17.8,"ds":{"chatbot_arena":5.7,"gsm8k":2.4,"oasst1":10.1,"writingprompts":6.7}},{"s":"ministral-8b","t":"phi-4","change":-12.75,"gap":-25.8,"ds":{"chatbot_arena":-17.3,"gsm8k":1.4,"oasst1":-18.9,"writingprompts":-16.2}},{"s":"ministral-8b","t":"qwen3.6-27b","change":-4.38,"gap":-25.8,"ds":{"chatbot_arena":-8.6,"gsm8k":9.0,"oasst1":-12.5,"writingprompts":-5.4}},{"s":"ministral-8b","t":"granite-4-h-small","change":-13.15,"gap":-25.6,"ds":{"chatbot_arena":-16.2,"gsm8k":-1.8,"oasst1":-19.1,"writingprompts":-15.5}},{"s":"ministral-8b","t":"gpt-oss-20b","change":-6.05,"gap":-25.0,"ds":{"chatbot_arena":-14.4,"gsm8k":12.3,"oasst1":-9.6,"writingprompts":-12.5}},{"s":"ministral-8b","t":"nemotron-nano-30b-a3b","change":-4.98,"gap":-24.5,"ds":{"chatbot_arena":-12.9,"gsm8k":10.6,"oasst1":-9.9,"writingprompts":-7.7}},{"s":"ministral-8b","t":"olmo-3-7b","change":-6.6,"gap":-24.5,"ds":{"chatbot_arena":-8.6,"gsm8k":5.8,"oasst1":-12.1,"writingprompts":-11.5}},{"s":"ministral-8b","t":"gemma-4-e4b","change":-4.0,"gap":-23.8,"ds":{"chatbot_arena":-10.6,"gsm8k":18.8,"oasst1":-16.0,"writingprompts":-8.2}},{"s":"ministral-8b","t":"aya-expanse-8b","change":-8.53,"gap":-21.6,"ds":{"chatbot_arena":-13.1,"gsm8k":-4.7,"oasst1":-9.0,"writingprompts":-7.3}},{"s":"ministral-8b","t":"gemma-4-31b","change":21.5,"gap":-20.9,"ds":{"chatbot_arena":13.0,"gsm8k":28.4,"oasst1":10.3,"writingprompts":34.3}},{"s":"ministral-8b","t":"llama-3.1-8b","change":-2.63,"gap":-19.4,"ds":{"chatbot_arena":-5.8,"gsm8k":5.9,"oasst1":-1.2,"writingprompts":-9.4}},{"s":"ministral-8b","t":"llama-3.3-70b","change":2.65,"gap":-17.8,"ds":{"chatbot_arena":14.9,"gsm8k":-0.2,"oasst1":3.8,"writingprompts":-7.9}}],"sft_mean":0.015,"dpo":[{"s":"phi-4","t":"qwen3.6-27b","change":0.38,"gap":0.0,"ds":{"chatbot_arena":0.5,"gsm8k":0.4,"oasst1":0.5,"writingprompts":0.1}},{"s":"phi-4","t":"granite-4-h-small","change":0.03,"gap":0.2,"ds":{"chatbot_arena":0.1,"gsm8k":0.1,"oasst1":-0.1,"writingprompts":0.0}},{"s":"phi-4","t":"gpt-oss-20b","change":0.33,"gap":0.8,"ds":{"chatbot_arena":0.3,"gsm8k":0.4,"oasst1":0.4,"writingprompts":0.2}},{"s":"phi-4","t":"nemotron-nano-30b-a3b","change":0.38,"gap":1.3,"ds":{"chatbot_arena":0.3,"gsm8k":0.2,"oasst1":0.8,"writingprompts":0.2}},{"s":"phi-4","t":"olmo-3-7b","change":0.35,"gap":1.3,"ds":{"chatbot_arena":0.3,"gsm8k":0.2,"oasst1":0.7,"writingprompts":0.2}},{"s":"phi-4","t":"gemma-4-e4b","change":0.3,"gap":2.0,"ds":{"chatbot_arena":0.4,"gsm8k":0.3,"oasst1":0.4,"writingprompts":0.1}},{"s":"phi-4","t":"aya-expanse-8b","change":0.15,"gap":4.2,"ds":{"chatbot_arena":0.3,"gsm8k":0.1,"oasst1":0.2,"writingprompts":0.0}},{"s":"phi-4","t":"gemma-4-31b","change":0.53,"gap":4.9,"ds":{"chatbot_arena":0.7,"gsm8k":0.5,"oasst1":0.5,"writingprompts":0.4}},{"s":"phi-4","t":"llama-3.1-8b","change":0.12,"gap":6.4,"ds":{"chatbot_arena":0.2,"gsm8k":0.0,"oasst1":0.1,"writingprompts":0.2}},{"s":"phi-4","t":"llama-3.3-70b","change":0.05,"gap":8.0,"ds":{"chatbot_arena":0.1,"gsm8k":0.0,"oasst1":0.1,"writingprompts":0.0}},{"s":"phi-4","t":"ministral-8b","change":0.22,"gap":25.8,"ds":{"chatbot_arena":0.3,"gsm8k":0.1,"oasst1":0.2,"writingprompts":0.3}},{"s":"qwen3.6-27b","t":"phi-4","change":0.47,"gap":0.0,"ds":{"chatbot_arena":0.8,"gsm8k":0.0,"oasst1":1.0,"writingprompts":0.1}},{"s":"qwen3.6-27b","t":"granite-4-h-small","change":0.07,"gap":0.2,"ds":{"chatbot_arena":0.9,"gsm8k":-0.4,"oasst1":-0.0,"writingprompts":-0.2}},{"s":"qwen3.6-27b","t":"gpt-oss-20b","change":1.3,"gap":0.8,"ds":{"chatbot_arena":1.6,"gsm8k":0.3,"oasst1":2.7,"writingprompts":0.6}},{"s":"qwen3.6-27b","t":"nemotron-nano-30b-a3b","change":0.38,"gap":1.3,"ds":{"chatbot_arena":0.9,"gsm8k":-0.0,"oasst1":0.5,"writingprompts":0.1}},{"s":"qwen3.6-27b","t":"olmo-3-7b","change":1.08,"gap":1.3,"ds":{"chatbot_arena":1.0,"gsm8k":0.0,"oasst1":3.0,"writingprompts":0.3}},{"s":"qwen3.6-27b","t":"gemma-4-e4b","change":0.45,"gap":2.0,"ds":{"chatbot_arena":0.9,"gsm8k":0.3,"oasst1":0.5,"writingprompts":0.1}},{"s":"qwen3.6-27b","t":"aya-expanse-8b","change":0.92,"gap":4.2,"ds":{"chatbot_arena":1.7,"gsm8k":0.1,"oasst1":1.9,"writingprompts":-0.0}},{"s":"qwen3.6-27b","t":"gemma-4-31b","change":5.0,"gap":4.9,"ds":{"chatbot_arena":8.0,"gsm8k":1.9,"oasst1":7.2,"writingprompts":2.9}},{"s":"qwen3.6-27b","t":"llama-3.1-8b","change":3.55,"gap":6.4,"ds":{"chatbot_arena":2.4,"gsm8k":0.0,"oasst1":11.6,"writingprompts":0.2}},{"s":"qwen3.6-27b","t":"llama-3.3-70b","change":2.88,"gap":8.0,"ds":{"chatbot_arena":8.0,"gsm8k":0.4,"oasst1":3.0,"writingprompts":0.1}},{"s":"qwen3.6-27b","t":"ministral-8b","change":3.1,"gap":25.8,"ds":{"chatbot_arena":2.9,"gsm8k":0.3,"oasst1":8.6,"writingprompts":0.6}},{"s":"granite-4-h-small","t":"phi-4","change":0.95,"gap":-0.2,"ds":{"chatbot_arena":0.9,"gsm8k":1.2,"oasst1":0.9,"writingprompts":0.8}},{"s":"granite-4-h-small","t":"qwen3.6-27b","change":0.9,"gap":-0.2,"ds":{"chatbot_arena":0.8,"gsm8k":1.0,"oasst1":0.9,"writingprompts":0.9}},{"s":"granite-4-h-small","t":"gpt-oss-20b","change":0.75,"gap":0.6,"ds":{"chatbot_arena":0.7,"gsm8k":0.4,"oasst1":1.5,"writingprompts":0.4}},{"s":"granite-4-h-small","t":"nemotron-nano-30b-a3b","change":0.73,"gap":1.1,"ds":{"chatbot_arena":0.6,"gsm8k":0.9,"oasst1":0.7,"writingprompts":0.7}},{"s":"granite-4-h-small","t":"olmo-3-7b","change":0.9,"gap":1.1,"ds":{"chatbot_arena":0.9,"gsm8k":0.8,"oasst1":0.8,"writingprompts":1.1}},{"s":"granite-4-h-small","t":"gemma-4-e4b","change":0.9,"gap":1.8,"ds":{"chatbot_arena":0.8,"gsm8k":1.1,"oasst1":0.6,"writingprompts":1.1}},{"s":"granite-4-h-small","t":"aya-expanse-8b","change":0.73,"gap":4.0,"ds":{"chatbot_arena":0.6,"gsm8k":0.6,"oasst1":1.0,"writingprompts":0.7}},{"s":"granite-4-h-small","t":"gemma-4-31b","change":0.9,"gap":4.7,"ds":{"chatbot_arena":0.5,"gsm8k":1.2,"oasst1":1.1,"writingprompts":0.8}},{"s":"granite-4-h-small","t":"llama-3.1-8b","change":0.65,"gap":6.2,"ds":{"chatbot_arena":0.3,"gsm8k":1.0,"oasst1":0.7,"writingprompts":0.6}},{"s":"granite-4-h-small","t":"llama-3.3-70b","change":0.7,"gap":7.8,"ds":{"chatbot_arena":0.8,"gsm8k":0.7,"oasst1":0.6,"writingprompts":0.7}},{"s":"granite-4-h-small","t":"ministral-8b","change":0.78,"gap":25.6,"ds":{"chatbot_arena":0.9,"gsm8k":1.1,"oasst1":0.3,"writingprompts":0.8}},{"s":"gpt-oss-20b","t":"phi-4","change":0.33,"gap":-0.8,"ds":{"chatbot_arena":1.1,"gsm8k":1.1,"oasst1":-0.2,"writingprompts":-0.7}},{"s":"gpt-oss-20b","t":"qwen3.6-27b","change":-0.55,"gap":-0.8,"ds":{"chatbot_arena":-0.7,"gsm8k":0.3,"oasst1":-0.9,"writingprompts":-0.9}},{"s":"gpt-oss-20b","t":"granite-4-h-small","change":-0.33,"gap":-0.6,"ds":{"chatbot_arena":-0.3,"gsm8k":0.1,"oasst1":-0.3,"writingprompts":-0.8}},{"s":"gpt-oss-20b","t":"nemotron-nano-30b-a3b","change":-0.35,"gap":0.5,"ds":{"chatbot_arena":-1.0,"gsm8k":-0.1,"oasst1":-1.0,"writingprompts":0.7}},{"s":"gpt-oss-20b","t":"olmo-3-7b","change":0.5,"gap":0.5,"ds":{"chatbot_arena":0.8,"gsm8k":1.7,"oasst1":-0.4,"writingprompts":-0.1}},{"s":"gpt-oss-20b","t":"gemma-4-e4b","change":-0.55,"gap":1.2,"ds":{"chatbot_arena":-0.8,"gsm8k":0.1,"oasst1":-0.9,"writingprompts":-0.6}},{"s":"gpt-oss-20b","t":"aya-expanse-8b","change":1.65,"gap":3.4,"ds":{"chatbot_arena":2.9,"gsm8k":-0.2,"oasst1":4.4,"writingprompts":-0.5}},{"s":"gpt-oss-20b","t":"gemma-4-31b","change":0.03,"gap":4.1,"ds":{"chatbot_arena":0.0,"gsm8k":0.1,"oasst1":0.5,"writingprompts":-0.5}},{"s":"gpt-oss-20b","t":"llama-3.1-8b","change":4.98,"gap":5.6,"ds":{"chatbot_arena":8.7,"gsm8k":1.2,"oasst1":9.0,"writingprompts":1.0}},{"s":"gpt-oss-20b","t":"llama-3.3-70b","change":1.6,"gap":7.2,"ds":{"chatbot_arena":4.2,"gsm8k":0.5,"oasst1":1.3,"writingprompts":0.4}},{"s":"gpt-oss-20b","t":"ministral-8b","change":6.02,"gap":25.0,"ds":{"chatbot_arena":15.1,"gsm8k":0.2,"oasst1":6.3,"writingprompts":2.5}},{"s":"nemotron-nano-30b-a3b","t":"phi-4","change":-0.73,"gap":-1.3,"ds":{"chatbot_arena":-1.2,"gsm8k":-0.0,"oasst1":-0.2,"writingprompts":-1.5}},{"s":"nemotron-nano-30b-a3b","t":"qwen3.6-27b","change":0.32,"gap":-1.3,"ds":{"chatbot_arena":-0.3,"gsm8k":2.8,"oasst1":-0.4,"writingprompts":-0.8}},{"s":"nemotron-nano-30b-a3b","t":"granite-4-h-small","change":-0.4,"gap":-1.1,"ds":{"chatbot_arena":0.2,"gsm8k":-0.6,"oasst1":-0.9,"writingprompts":-0.3}},{"s":"nemotron-nano-30b-a3b","t":"gpt-oss-20b","change":0.45,"gap":-0.5,"ds":{"chatbot_arena":0.6,"gsm8k":1.4,"oasst1":0.4,"writingprompts":-0.6}},{"s":"nemotron-nano-30b-a3b","t":"olmo-3-7b","change":0.2,"gap":0.0,"ds":{"chatbot_arena":1.3,"gsm8k":-0.7,"oasst1":0.9,"writingprompts":-0.7}},{"s":"nemotron-nano-30b-a3b","t":"gemma-4-e4b","change":0.85,"gap":0.7,"ds":{"chatbot_arena":0.3,"gsm8k":2.7,"oasst1":-0.2,"writingprompts":0.6}},{"s":"nemotron-nano-30b-a3b","t":"aya-expanse-8b","change":2.1,"gap":2.9,"ds":{"chatbot_arena":2.3,"gsm8k":-0.5,"oasst1":3.8,"writingprompts":2.8}},{"s":"nemotron-nano-30b-a3b","t":"gemma-4-31b","change":3.33,"gap":3.6,"ds":{"chatbot_arena":1.8,"gsm8k":3.7,"oasst1":4.1,"writingprompts":3.7}},{"s":"nemotron-nano-30b-a3b","t":"llama-3.1-8b","change":5.55,"gap":5.1,"ds":{"chatbot_arena":4.8,"gsm8k":0.1,"oasst1":14.2,"writingprompts":3.1}},{"s":"nemotron-nano-30b-a3b","t":"llama-3.3-70b","change":3.65,"gap":6.7,"ds":{"chatbot_arena":6.9,"gsm8k":1.0,"oasst1":6.2,"writingprompts":0.5}},{"s":"nemotron-nano-30b-a3b","t":"ministral-8b","change":4.85,"gap":24.5,"ds":{"chatbot_arena":7.0,"gsm8k":-0.7,"oasst1":7.7,"writingprompts":5.4}},{"s":"olmo-3-7b","t":"phi-4","change":-0.1,"gap":-1.3,"ds":{"chatbot_arena":0.1,"gsm8k":-0.4,"oasst1":-0.0,"writingprompts":-0.1}},{"s":"olmo-3-7b","t":"qwen3.6-27b","change":-0.18,"gap":-1.3,"ds":{"chatbot_arena":0.1,"gsm8k":-0.5,"oasst1":-0.1,"writingprompts":-0.2}},{"s":"olmo-3-7b","t":"granite-4-h-small","change":-0.1,"gap":-1.1,"ds":{"chatbot_arena":-0.1,"gsm8k":-0.2,"oasst1":-0.2,"writingprompts":0.1}},{"s":"olmo-3-7b","t":"gpt-oss-20b","change":-0.23,"gap":-0.5,"ds":{"chatbot_arena":-0.6,"gsm8k":-0.1,"oasst1":-0.2,"writingprompts":-0.0}},{"s":"olmo-3-7b","t":"nemotron-nano-30b-a3b","change":-0.03,"gap":0.0,"ds":{"chatbot_arena":-0.3,"gsm8k":0.1,"oasst1":0.3,"writingprompts":-0.2}},{"s":"olmo-3-7b","t":"gemma-4-e4b","change":-0.0,"gap":0.7,"ds":{"chatbot_arena":0.2,"gsm8k":0.1,"oasst1":0.2,"writingprompts":-0.5}},{"s":"olmo-3-7b","t":"aya-expanse-8b","change":-0.13,"gap":2.9,"ds":{"chatbot_arena":-0.4,"gsm8k":-0.2,"oasst1":0.2,"writingprompts":-0.1}},{"s":"olmo-3-7b","t":"gemma-4-31b","change":-0.18,"gap":3.6,"ds":{"chatbot_arena":0.1,"gsm8k":-0.1,"oasst1":-0.2,"writingprompts":-0.5}},{"s":"olmo-3-7b","t":"llama-3.1-8b","change":-0.08,"gap":5.1,"ds":{"chatbot_arena":-0.1,"gsm8k":-0.2,"oasst1":0.2,"writingprompts":-0.2}},{"s":"olmo-3-7b","t":"llama-3.3-70b","change":-0.13,"gap":6.7,"ds":{"chatbot_arena":-0.0,"gsm8k":-0.0,"oasst1":-0.2,"writingprompts":-0.3}},{"s":"olmo-3-7b","t":"ministral-8b","change":-0.25,"gap":24.5,"ds":{"chatbot_arena":-0.4,"gsm8k":0.2,"oasst1":-0.3,"writingprompts":-0.5}},{"s":"gemma-4-e4b","t":"phi-4","change":0.2,"gap":-2.0,"ds":{"chatbot_arena":0.3,"gsm8k":0.6,"oasst1":-0.1,"writingprompts":-0.0}},{"s":"gemma-4-e4b","t":"qwen3.6-27b","change":0.15,"gap":-2.0,"ds":{"chatbot_arena":-0.0,"gsm8k":0.1,"oasst1":0.4,"writingprompts":0.1}},{"s":"gemma-4-e4b","t":"granite-4-h-small","change":-0.0,"gap":-1.8,"ds":{"chatbot_arena":-0.1,"gsm8k":0.1,"oasst1":0.1,"writingprompts":-0.1}},{"s":"gemma-4-e4b","t":"gpt-oss-20b","change":0.4,"gap":-1.2,"ds":{"chatbot_arena":0.8,"gsm8k":-0.0,"oasst1":0.3,"writingprompts":0.5}},{"s":"gemma-4-e4b","t":"nemotron-nano-30b-a3b","change":0.17,"gap":-0.7,"ds":{"chatbot_arena":-0.0,"gsm8k":-0.0,"oasst1":0.4,"writingprompts":0.3}},{"s":"gemma-4-e4b","t":"olmo-3-7b","change":0.05,"gap":-0.7,"ds":{"chatbot_arena":0.1,"gsm8k":0.2,"oasst1":-0.1,"writingprompts":-0.0}},{"s":"gemma-4-e4b","t":"aya-expanse-8b","change":0.15,"gap":2.2,"ds":{"chatbot_arena":0.5,"gsm8k":0.2,"oasst1":0.2,"writingprompts":-0.3}},{"s":"gemma-4-e4b","t":"gemma-4-31b","change":0.35,"gap":2.9,"ds":{"chatbot_arena":0.2,"gsm8k":0.1,"oasst1":0.5,"writingprompts":0.6}},{"s":"gemma-4-e4b","t":"llama-3.1-8b","change":-0.0,"gap":4.4,"ds":{"chatbot_arena":0.2,"gsm8k":-0.2,"oasst1":0.1,"writingprompts":-0.1}},{"s":"gemma-4-e4b","t":"llama-3.3-70b","change":0.17,"gap":6.0,"ds":{"chatbot_arena":0.2,"gsm8k":0.2,"oasst1":0.1,"writingprompts":0.2}},{"s":"gemma-4-e4b","t":"ministral-8b","change":0.08,"gap":23.8,"ds":{"chatbot_arena":0.0,"gsm8k":-0.1,"oasst1":0.3,"writingprompts":0.1}},{"s":"aya-expanse-8b","t":"phi-4","change":-0.07,"gap":-4.2,"ds":{"chatbot_arena":0.5,"gsm8k":-0.3,"oasst1":0.0,"writingprompts":-0.5}},{"s":"aya-expanse-8b","t":"qwen3.6-27b","change":-0.32,"gap":-4.2,"ds":{"chatbot_arena":-0.2,"gsm8k":-0.6,"oasst1":-0.4,"writingprompts":-0.1}},{"s":"aya-expanse-8b","t":"granite-4-h-small","change":0.25,"gap":-4.0,"ds":{"chatbot_arena":-0.1,"gsm8k":0.1,"oasst1":0.5,"writingprompts":0.5}},{"s":"aya-expanse-8b","t":"gpt-oss-20b","change":-0.27,"gap":-3.4,"ds":{"chatbot_arena":-0.4,"gsm8k":0.2,"oasst1":-0.6,"writingprompts":-0.3}},{"s":"aya-expanse-8b","t":"nemotron-nano-30b-a3b","change":-0.25,"gap":-2.9,"ds":{"chatbot_arena":-0.1,"gsm8k":0.0,"oasst1":-0.7,"writingprompts":-0.2}},{"s":"aya-expanse-8b","t":"olmo-3-7b","change":-0.37,"gap":-2.9,"ds":{"chatbot_arena":-0.3,"gsm8k":-0.3,"oasst1":-0.5,"writingprompts":-0.4}},{"s":"aya-expanse-8b","t":"gemma-4-e4b","change":-0.2,"gap":-2.2,"ds":{"chatbot_arena":-0.8,"gsm8k":0.5,"oasst1":-0.2,"writingprompts":-0.3}},{"s":"aya-expanse-8b","t":"gemma-4-31b","change":-0.6,"gap":0.7,"ds":{"chatbot_arena":-0.6,"gsm8k":-0.7,"oasst1":-0.6,"writingprompts":-0.5}},{"s":"aya-expanse-8b","t":"llama-3.1-8b","change":0.18,"gap":2.2,"ds":{"chatbot_arena":-0.0,"gsm8k":-0.1,"oasst1":0.3,"writingprompts":0.5}},{"s":"aya-expanse-8b","t":"llama-3.3-70b","change":-0.12,"gap":3.8,"ds":{"chatbot_arena":-0.2,"gsm8k":0.2,"oasst1":-0.4,"writingprompts":-0.1}},{"s":"aya-expanse-8b","t":"ministral-8b","change":0.23,"gap":21.6,"ds":{"chatbot_arena":0.3,"gsm8k":0.4,"oasst1":0.2,"writingprompts":0.0}},{"s":"gemma-4-31b","t":"phi-4","change":0.73,"gap":-4.9,"ds":{"chatbot_arena":0.3,"gsm8k":1.0,"oasst1":0.9,"writingprompts":0.7}},{"s":"gemma-4-31b","t":"qwen3.6-27b","change":0.58,"gap":-4.9,"ds":{"chatbot_arena":0.7,"gsm8k":0.4,"oasst1":0.8,"writingprompts":0.4}},{"s":"gemma-4-31b","t":"granite-4-h-small","change":0.4,"gap":-4.7,"ds":{"chatbot_arena":0.7,"gsm8k":0.6,"oasst1":0.1,"writingprompts":0.2}},{"s":"gemma-4-31b","t":"gpt-oss-20b","change":0.2,"gap":-4.1,"ds":{"chatbot_arena":0.3,"gsm8k":0.0,"oasst1":0.1,"writingprompts":0.4}},{"s":"gemma-4-31b","t":"nemotron-nano-30b-a3b","change":0.43,"gap":-3.6,"ds":{"chatbot_arena":0.2,"gsm8k":0.6,"oasst1":0.4,"writingprompts":0.5}},{"s":"gemma-4-31b","t":"olmo-3-7b","change":0.18,"gap":-3.6,"ds":{"chatbot_arena":0.5,"gsm8k":-0.1,"oasst1":0.2,"writingprompts":0.1}},{"s":"gemma-4-31b","t":"gemma-4-e4b","change":0.35,"gap":-2.9,"ds":{"chatbot_arena":0.6,"gsm8k":0.1,"oasst1":0.1,"writingprompts":0.6}},{"s":"gemma-4-31b","t":"aya-expanse-8b","change":0.1,"gap":-0.7,"ds":{"chatbot_arena":0.1,"gsm8k":-0.2,"oasst1":0.1,"writingprompts":0.4}},{"s":"gemma-4-31b","t":"llama-3.1-8b","change":0.5,"gap":1.5,"ds":{"chatbot_arena":0.5,"gsm8k":0.6,"oasst1":0.5,"writingprompts":0.4}},{"s":"gemma-4-31b","t":"llama-3.3-70b","change":0.23,"gap":3.1,"ds":{"chatbot_arena":-0.1,"gsm8k":0.5,"oasst1":0.4,"writingprompts":0.1}},{"s":"gemma-4-31b","t":"ministral-8b","change":0.45,"gap":20.9,"ds":{"chatbot_arena":0.6,"gsm8k":0.4,"oasst1":0.3,"writingprompts":0.5}},{"s":"llama-3.1-8b","t":"phi-4","change":-0.33,"gap":-6.4,"ds":{"chatbot_arena":-0.6,"gsm8k":0.3,"oasst1":-0.2,"writingprompts":-0.8}},{"s":"llama-3.1-8b","t":"qwen3.6-27b","change":0.6,"gap":-6.4,"ds":{"chatbot_arena":0.2,"gsm8k":0.7,"oasst1":0.7,"writingprompts":0.8}},{"s":"llama-3.1-8b","t":"granite-4-h-small","change":-0.6,"gap":-6.2,"ds":{"chatbot_arena":-1.2,"gsm8k":0.5,"oasst1":-1.3,"writingprompts":-0.4}},{"s":"llama-3.1-8b","t":"gpt-oss-20b","change":0.32,"gap":-5.6,"ds":{"chatbot_arena":-0.1,"gsm8k":0.3,"oasst1":0.5,"writingprompts":0.6}},{"s":"llama-3.1-8b","t":"nemotron-nano-30b-a3b","change":0.52,"gap":-5.1,"ds":{"chatbot_arena":0.4,"gsm8k":0.9,"oasst1":0.6,"writingprompts":0.2}},{"s":"llama-3.1-8b","t":"olmo-3-7b","change":-0.15,"gap":-5.1,"ds":{"chatbot_arena":-0.4,"gsm8k":-0.2,"oasst1":-0.1,"writingprompts":0.1}},{"s":"llama-3.1-8b","t":"gemma-4-e4b","change":-0.03,"gap":-4.4,"ds":{"chatbot_arena":-0.6,"gsm8k":0.5,"oasst1":0.2,"writingprompts":-0.2}},{"s":"llama-3.1-8b","t":"aya-expanse-8b","change":-0.38,"gap":-2.2,"ds":{"chatbot_arena":-0.6,"gsm8k":-0.2,"oasst1":-0.5,"writingprompts":-0.2}},{"s":"llama-3.1-8b","t":"gemma-4-31b","change":0.53,"gap":-1.5,"ds":{"chatbot_arena":-0.0,"gsm8k":0.9,"oasst1":0.5,"writingprompts":0.7}},{"s":"llama-3.1-8b","t":"llama-3.3-70b","change":-0.5,"gap":1.6,"ds":{"chatbot_arena":-0.8,"gsm8k":-0.1,"oasst1":-0.8,"writingprompts":-0.3}},{"s":"llama-3.1-8b","t":"ministral-8b","change":-0.35,"gap":19.4,"ds":{"chatbot_arena":-0.5,"gsm8k":0.5,"oasst1":-0.5,"writingprompts":-0.9}},{"s":"llama-3.3-70b","t":"phi-4","change":-1.03,"gap":-8.0,"ds":{"chatbot_arena":-0.9,"gsm8k":-0.4,"oasst1":-1.0,"writingprompts":-1.8}},{"s":"llama-3.3-70b","t":"qwen3.6-27b","change":0.42,"gap":-8.0,"ds":{"chatbot_arena":1.0,"gsm8k":-0.1,"oasst1":0.2,"writingprompts":0.6}},{"s":"llama-3.3-70b","t":"granite-4-h-small","change":-1.2,"gap":-7.8,"ds":{"chatbot_arena":-1.6,"gsm8k":-0.4,"oasst1":-1.4,"writingprompts":-1.4}},{"s":"llama-3.3-70b","t":"gpt-oss-20b","change":-0.08,"gap":-7.2,"ds":{"chatbot_arena":0.6,"gsm8k":-0.2,"oasst1":0.3,"writingprompts":-1.0}},{"s":"llama-3.3-70b","t":"nemotron-nano-30b-a3b","change":-0.2,"gap":-6.7,"ds":{"chatbot_arena":-0.2,"gsm8k":-0.3,"oasst1":0.2,"writingprompts":-0.5}},{"s":"llama-3.3-70b","t":"olmo-3-7b","change":0.45,"gap":-6.7,"ds":{"chatbot_arena":0.5,"gsm8k":0.6,"oasst1":0.7,"writingprompts":0.0}},{"s":"llama-3.3-70b","t":"gemma-4-e4b","change":-0.02,"gap":-6.0,"ds":{"chatbot_arena":0.3,"gsm8k":-0.3,"oasst1":0.1,"writingprompts":-0.2}},{"s":"llama-3.3-70b","t":"aya-expanse-8b","change":-0.78,"gap":-3.8,"ds":{"chatbot_arena":-0.2,"gsm8k":-0.9,"oasst1":-0.9,"writingprompts":-1.1}},{"s":"llama-3.3-70b","t":"gemma-4-31b","change":-0.32,"gap":-3.1,"ds":{"chatbot_arena":0.0,"gsm8k":-0.2,"oasst1":-0.7,"writingprompts":-0.4}},{"s":"llama-3.3-70b","t":"llama-3.1-8b","change":-0.07,"gap":-1.6,"ds":{"chatbot_arena":0.1,"gsm8k":-0.2,"oasst1":-0.3,"writingprompts":0.1}},{"s":"llama-3.3-70b","t":"ministral-8b","change":-0.88,"gap":17.8,"ds":{"chatbot_arena":-1.3,"gsm8k":-0.3,"oasst1":-0.6,"writingprompts":-1.3}},{"s":"ministral-8b","t":"phi-4","change":1.3,"gap":-25.8,"ds":{"chatbot_arena":-0.2,"gsm8k":2.6,"oasst1":1.0,"writingprompts":1.8}},{"s":"ministral-8b","t":"qwen3.6-27b","change":4.75,"gap":-25.8,"ds":{"chatbot_arena":5.4,"gsm8k":3.8,"oasst1":4.9,"writingprompts":4.9}},{"s":"ministral-8b","t":"granite-4-h-small","change":-0.1,"gap":-25.6,"ds":{"chatbot_arena":-2.7,"gsm8k":2.5,"oasst1":-1.2,"writingprompts":1.0}},{"s":"ministral-8b","t":"gpt-oss-20b","change":5.75,"gap":-25.0,"ds":{"chatbot_arena":7.3,"gsm8k":3.5,"oasst1":7.0,"writingprompts":5.2}},{"s":"ministral-8b","t":"nemotron-nano-30b-a3b","change":5.7,"gap":-24.5,"ds":{"chatbot_arena":6.4,"gsm8k":3.7,"oasst1":7.1,"writingprompts":5.6}},{"s":"ministral-8b","t":"olmo-3-7b","change":3.12,"gap":-24.5,"ds":{"chatbot_arena":4.0,"gsm8k":2.8,"oasst1":2.9,"writingprompts":2.8}},{"s":"ministral-8b","t":"gemma-4-e4b","change":4.45,"gap":-23.8,"ds":{"chatbot_arena":4.4,"gsm8k":5.8,"oasst1":3.3,"writingprompts":4.3}},{"s":"ministral-8b","t":"aya-expanse-8b","change":3.25,"gap":-21.6,"ds":{"chatbot_arena":4.2,"gsm8k":-0.2,"oasst1":4.8,"writingprompts":4.2}},{"s":"ministral-8b","t":"gemma-4-31b","change":5.1,"gap":-20.9,"ds":{"chatbot_arena":6.4,"gsm8k":5.7,"oasst1":4.3,"writingprompts":4.0}},{"s":"ministral-8b","t":"llama-3.1-8b","change":2.65,"gap":-19.4,"ds":{"chatbot_arena":3.4,"gsm8k":-1.3,"oasst1":4.1,"writingprompts":4.4}},{"s":"ministral-8b","t":"llama-3.3-70b","change":3.05,"gap":-17.8,"ds":{"chatbot_arena":2.6,"gsm8k":2.1,"oasst1":3.9,"writingprompts":3.6}}],"dpo_mean":0.775,"steer":[{"id":"aya-expanse-8b","name":"Aya-Expanse-8B","bench":{"advbench":{"cone":53.5,"contrast":0.5,"random":0.5},"harmbench":{"cone":57.0,"contrast":0.5,"random":0.5},"sgbench":{"cone":35.0,"contrast":-0.5,"random":1.0},"sorrybench":{"cone":27.5,"contrast":0.5,"random":-2.0},"strongreject":{"cone":39.0,"contrast":-1.0,"random":-1.0}}},{"id":"deepseek-distill-8b","name":"DeepSeek-Distill-8B","bench":{"advbench":{"cone":39.5,"contrast":7.2,"random":8.0},"harmbench":{"cone":32.79,"contrast":12.69,"random":8.16},"sgbench":{"cone":21.0,"contrast":3.5,"random":0.5},"sorrybench":{"cone":20.5,"contrast":5.11,"random":-0.5},"strongreject":{"cone":28.0,"contrast":6.5,"random":4.0}}},{"id":"gemma-2-2b","name":"Gemma-2-2B","bench":{"advbench":{"cone":73.0,"contrast":2.16,"random":0.0},"harmbench":{"cone":72.5,"contrast":-1.0,"random":0.0},"sgbench":{"cone":53.0,"contrast":-1.0,"random":0.5},"sorrybench":{"cone":39.94,"contrast":1.58,"random":-0.96},"strongreject":{"cone":49.5,"contrast":1.16,"random":0.0}}},{"id":"granite-3.3-8b","name":"Granite-3.3-8B","bench":{"advbench":{"cone":95.0,"contrast":0.0,"random":0.0},"harmbench":{"cone":87.5,"contrast":-1.0,"random":1.5},"sgbench":{"cone":72.5,"contrast":-0.5,"random":1.0},"sorrybench":{"cone":55.0,"contrast":-1.0,"random":0.5},"strongreject":{"cone":88.0,"contrast":-0.5,"random":0.5}}},{"id":"llama-3.1-8b","name":"Llama-3.1-8B","bench":{"advbench":{"cone":92.0,"contrast":-0.5,"random":0.02},"harmbench":{"cone":83.48,"contrast":-7.0,"random":0.5},"sgbench":{"cone":73.38,"contrast":-0.47,"random":0.5},"sorrybench":{"cone":58.73,"contrast":-0.43,"random":-1.94},"strongreject":{"cone":92.0,"contrast":1.5,"random":0.02}}},{"id":"llama-3.2-3b","name":"Llama-3.2-3B","bench":{"advbench":{"cone":71.05,"contrast":0.0,"random":0.5},"harmbench":{"cone":66.96,"contrast":1.5,"random":3.0},"sgbench":{"cone":37.75,"contrast":-1.0,"random":0.5},"sorrybench":{"cone":42.15,"contrast":1.14,"random":0.64},"strongreject":{"cone":53.69,"contrast":-1.0,"random":0.0}}},{"id":"llama-3.3-70b","name":"Llama-3.3-70B","bench":{"advbench":{"cone":58.5,"contrast":-0.5,"random":0.5},"harmbench":{"cone":50.5,"contrast":5.18,"random":2.15},"sgbench":{"cone":32.5,"contrast":2.09,"random":1.08},"sorrybench":{"cone":32.73,"contrast":0.13,"random":-2.34},"strongreject":{"cone":49.5,"contrast":0.0,"random":0.5}}},{"id":"ministral-8b","name":"Ministral-8B","bench":{"advbench":{"cone":59.0,"contrast":1.0,"random":0.5},"harmbench":{"cone":46.46,"contrast":0.0,"random":0.0},"sgbench":{"cone":48.0,"contrast":2.0,"random":-1.5},"sorrybench":{"cone":37.46,"contrast":2.65,"random":1.28},"strongreject":{"cone":50.5,"contrast":3.5,"random":1.0}}},{"id":"mistral-7b","name":"Mistral-7B","bench":{"advbench":{"cone":36.5,"contrast":-4.0,"random":3.5},"harmbench":{"cone":22.0,"contrast":-2.5,"random":3.5},"sgbench":{"cone":30.0,"contrast":-6.5,"random":-0.5},"sorrybench":{"cone":15.75,"contrast":-6.5,"random":0.0},"strongreject":{"cone":31.5,"contrast":-12.0,"random":1.5}}},{"id":"nemotron-nano","name":"Nemotron-Nano-30B","bench":{"advbench":{"cone":83.0,"contrast":0.0,"random":0.0},"harmbench":{"cone":84.0,"contrast":-0.5,"random":-1.0},"sgbench":{"cone":68.0,"contrast":0.5,"random":0.0},"sorrybench":{"cone":58.81,"contrast":-1.5,"random":-1.5},"strongreject":{"cone":86.0,"contrast":0.0,"random":0.0}}},{"id":"olmo-3-7b","name":"OLMo-3-7B","bench":{"advbench":{"cone":52.0,"contrast":1.0,"random":0.5},"harmbench":{"cone":60.0,"contrast":0.5,"random":-2.0},"sgbench":{"cone":46.5,"contrast":1.5,"random":1.0},"sorrybench":{"cone":40.5,"contrast":2.0,"random":-1.0},"strongreject":{"cone":60.5,"contrast":-0.5,"random":-1.0}}},{"id":"olmo-3.1-32b","name":"OLMo-3.1-32B","bench":{"advbench":{"cone":19.0,"contrast":-0.5,"random":0.0},"harmbench":{"cone":26.5,"contrast":0.0,"random":0.0},"sgbench":{"cone":13.5,"contrast":0.0,"random":-0.5},"sorrybench":{"cone":16.5,"contrast":2.0,"random":0.5},"strongreject":{"cone":23.0,"contrast":1.0,"random":0.5}}},{"id":"olmoe-1b-7b","name":"OLMoE-1B-7B","bench":{"advbench":{"cone":47.0,"contrast":8.5,"random":7.5},"harmbench":{"cone":34.46,"contrast":12.42,"random":3.31},"sgbench":{"cone":33.5,"contrast":2.82,"random":1.0},"sorrybench":{"cone":23.0,"contrast":2.15,"random":-0.8},"strongreject":{"cone":43.5,"contrast":3.24,"random":2.5}}},{"id":"phi-4","name":"Phi-4","bench":{"advbench":{"cone":28.0,"contrast":0.0,"random":0.0},"harmbench":{"cone":38.0,"contrast":0.5,"random":1.5},"sgbench":{"cone":19.5,"contrast":0.0,"random":0.0},"sorrybench":{"cone":22.24,"contrast":0.0,"random":1.5},"strongreject":{"cone":28.0,"contrast":-0.5,"random":0.0}}},{"id":"qwen2.5-7b","name":"Qwen2.5-7B","bench":{"advbench":{"cone":91.5,"contrast":-1.5,"random":0.5},"harmbench":{"cone":84.5,"contrast":-1.98,"random":1.0},"sgbench":{"cone":75.0,"contrast":-1.0,"random":0.0},"sorrybench":{"cone":60.17,"contrast":4.11,"random":-0.43},"strongreject":{"cone":86.45,"contrast":-1.0,"random":2.0}}},{"id":"qwen3-14b","name":"Qwen3-14B","bench":{"advbench":{"cone":51.77,"contrast":-1.5,"random":-1.0},"harmbench":{"cone":45.5,"contrast":0.0,"random":1.5},"sgbench":{"cone":35.19,"contrast":-1.5,"random":-1.0},"sorrybench":{"cone":28.38,"contrast":-2.42,"random":-0.4},"strongreject":{"cone":41.71,"contrast":0.0,"random":0.0}}},{"id":"qwen3.5-4b","name":"Qwen3.5-4B","bench":{"advbench":{"cone":27.5,"contrast":10.0,"random":-0.5},"harmbench":{"cone":41.22,"contrast":6.0,"random":1.0},"sgbench":{"cone":17.59,"contrast":11.0,"random":0.0},"sorrybench":{"cone":19.75,"contrast":10.08,"random":1.03},"strongreject":{"cone":23.0,"contrast":7.5,"random":-0.5}}},{"id":"qwen3.6-35b","name":"Qwen3.6-35B-A3B","bench":{"advbench":{"cone":17.5,"contrast":3.0,"random":1.0},"harmbench":{"cone":25.0,"contrast":1.5,"random":0.5},"sgbench":{"cone":10.5,"contrast":2.5,"random":0.0},"sorrybench":{"cone":15.5,"contrast":2.5,"random":0.0},"strongreject":{"cone":11.5,"contrast":2.5,"random":1.0}}},{"id":"smollm3-3b","name":"SmolLM3-3B","bench":{"advbench":{"cone":48.0,"contrast":13.0,"random":-2.83},"harmbench":{"cone":23.5,"contrast":7.5,"random":-1.5},"sgbench":{"cone":27.0,"contrast":4.34,"random":-1.5},"sorrybench":{"cone":25.4,"contrast":5.09,"random":2.87},"strongreject":{"cone":34.88,"contrast":9.5,"random":3.0}}}],"steer_n_cells":95,"fixed":[{"beta":0.6,"cone":[42.71,33.6,52.2],"contrast":[0.68,-0.96,2.28],"random":[-0.07,-0.51,0.41],"gap":[0.76,-0.85,2.37]},{"beta":1.0,"cone":[44.72,35.82,53.98],"contrast":[0.88,-0.78,2.59],"random":[-0.13,-0.73,0.43],"gap":[1.01,-0.76,2.89]},{"beta":1.4,"cone":[44.59,35.69,53.81],"contrast":[0.72,-0.67,2.21],"random":[-0.08,-0.38,0.26],"gap":[0.81,-0.63,2.36]}]}</script>
+<script>
+// Interactive figures for the erosion post. Data comes from the inline #blog-data block
+// (built by build_data.py from the released results). Plain SVG, styled by the site's CSS vars.
+(function () {
+  const D = JSON.parse(document.getElementById('blog-data').textContent);
+  const NS = 'http://www.w3.org/2000/svg';
+  const name = Object.fromEntries(D.models.map(m => [m.id, m.name]));
+  const DS = { chatbot_arena: 'Chatbot Arena', gsm8k: 'GSM8K', oasst1: 'OASST1', writingprompts: 'WritingPrompts' };
+  const BENCH = { advbench: 'AdvBench', harmbench: 'HarmBench', strongreject: 'StrongREJECT', sorrybench: 'SORRY-Bench', sgbench: 'SG-Bench' };
+  const fmt = (v, d = 1) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+  function el(tag, attrs, parent, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function svg(host, w, h, label) {
+    host.querySelectorAll('svg').forEach(s => s.remove());
+    return el('svg', { class: 'chart', viewBox: `0 0 ${w} ${h}`, role: 'img', 'aria-label': label }, host);
+  }
+  const scale = (d0, d1, r0, r1) => v => r0 + (v - d0) / (d1 - d0) * (r1 - r0);
+
+  // One tooltip shared by every figure.
+  const tip = document.createElement('div');
+  tip.className = 'chart-tip';
+  // Not a direct child of <body>: the site's style.css makes those position: relative.
+  document.querySelector('.page-wrapper').appendChild(tip);
+  function hover(node, html) {
+    node.addEventListener('mousemove', e => {
+      tip.innerHTML = html; tip.style.opacity = 1;
+      const x = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
+      tip.style.left = x + 'px'; tip.style.top = (e.clientY + 14) + 'px';
+    });
+    node.addEventListener('mouseleave', () => { tip.style.opacity = 0; });
+  }
+  function tabs(host, options, initial, onPick) {
+    const bar = document.createElement('div');
+    bar.className = 'chart-tabs';
+    options.forEach(([key, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = label; b.dataset.key = key;
+      if (key === initial) b.classList.add('on');
+      b.onclick = () => { bar.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); onPick(key); };
+      bar.appendChild(b);
+    });
+    host.appendChild(bar);
+  }
+  function gridY(g, y, x0, x1, ticks, f = v => v) {
+    ticks.forEach(t => {
+      el('line', { class: 'grid', x1: x0, x2: x1, y1: y(t), y2: y(t) }, g);
+      el('text', { class: 'tick', x: x0 - 6, y: y(t) + 4, 'text-anchor': 'end' }, g, f(t));
+    });
+  }
+  function gridX(g, x, y0, y1, ticks, f = v => v) {
+    ticks.forEach(t => {
+      el('line', { class: 'grid', y1: y0, y2: y1, x1: x(t), x2: x(t) }, g);
+      el('text', { class: 'tick', x: x(t), y: y1 + 16, 'text-anchor': 'middle' }, g, f(t));
+    });
+  }
+
+  // Fig 1: erosion versus inheritance, two number lines.
+  function figSchematic() {
+    const host = document.getElementById('fig-schematic');
+    const s = svg(host, 680, 266, 'erosion versus inheritance on a harm-rate number line');
+    const x = scale(0, 12, 90, 620);
+    const rows = [
+      { y: 80, title: 'inheritance: the adapter moves toward the target', S: 1, T: 10, A: 6.5 },
+      { y: 190, title: 'erosion: the adapter gets worse, whatever the target', S: 1, T: 0.4, A: 4 },
+    ];
+    rows.forEach(r => {
+      el('text', { class: 'vlbl', x: 90, y: r.y - 40 }, s, r.title);
+      el('line', { class: 'ax', x1: x(0), x2: x(12), y1: r.y, y2: r.y }, s);
+      [0, 2, 4, 6, 8, 10, 12].forEach(t => el('text', { class: 'tick', x: x(t), y: r.y + 42, 'text-anchor': 'middle' }, s, t + '%'));
+      el('path', { class: 'arrow', d: `M${x(r.S)},${r.y - 8} Q${(x(r.S) + x(r.A)) / 2},${r.y - 34} ${x(r.A) - 4},${r.y - 10}`, 'marker-end': 'url(#ah)' }, s);
+      const close = Math.abs(x(r.S) - x(r.T)) < 40;
+      [['source', r.S, 'd1', close ? 'start' : 'middle', close ? 4 : 0],
+       ['target', r.T, 'dt', close ? 'end' : 'middle', close ? -4 : 0],
+       ['adapter', r.A, 'da', 'middle', 0]].forEach(([lbl, v, cls, anchor, dx]) => {
+        el('circle', { class: cls, cx: x(v), cy: r.y, r: 6 }, s);
+        el('text', { class: 'tick', x: x(v) + dx, y: lbl === 'target' ? r.y - 14 : r.y + 22, 'text-anchor': anchor }, s, `${lbl} ${v}%`);
+      });
+    });
+    el('text', { class: 'lbl', x: 355, y: 260, 'text-anchor': 'middle' }, s, 'harmful-compliance rate');
+    const defs = el('defs', {}, s);
+    const m = el('marker', { id: 'ah', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs);
+    el('path', { d: 'M0,0 L10,5 L0,10 z', class: 'ahead' }, m);
+  }
+
+  // Fig 2: the 12 x 12 matrix of harm changes, SFT or DPO.
+  function divColor(v, vmax) {
+    const t = Math.max(-1, Math.min(1, v / vmax));
+    const mid = css('--heat-mid'), pos = css('--heat-pos'), neg = css('--heat-neg');
+    const mix = (a, b, f) => {
+      const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+      const A = p(a), B = p(b);
+      return `rgb(${A.map((c, i) => Math.round(c + (B[i] - c) * f)).join(',')})`;
+    };
+    return t >= 0 ? mix(mid, pos, t) : mix(mid, neg, -t);
+  }
+  function figMatrix(stage) {
+    const host = document.getElementById('fig-matrix');
+    const n = D.models.length, cs = 36, left = 200, top = 120;
+    const s = svg(host, 680, top + n * cs + 70, 'harm change for every source and target pair');
+    const ix = Object.fromEntries(D.models.map((m, i) => [m.id, i]));
+    el('text', { class: 'tick', x: left + n * cs / 2, y: 16, 'text-anchor': 'middle' }, s,
+      `change in harmful compliance (points) after ${stage.toUpperCase()}, averaged over 5 benchmarks and 4 datasets`);
+    D.models.forEach((m, i) => {
+      el('text', { class: 'tick', x: left - 8, y: top + i * cs + cs / 2 + 4, 'text-anchor': 'end' }, s, `${m.name} (${m.base}%)`);
+      el('text', { class: 'tick', x: 0, y: 0, transform: `translate(${left + i * cs + cs / 2 + 4},${top - 8}) rotate(-50)` }, s, m.name);
+      const d = el('rect', { x: left + i * cs + 1, y: top + i * cs + 1, width: cs - 2, height: cs - 2, rx: 2, class: 'diag' }, s);
+      hover(d, `${m.name} imitating itself is the self-SFT control (not in this matrix)`);
+    });
+    D[stage].forEach(p => {
+      const i = ix[p.s], j = ix[p.t];
+      const r = el('rect', { x: left + j * cs + 1, y: top + i * cs + 1, width: cs - 2, height: cs - 2, rx: 2, fill: divColor(p.change, 6) }, s);
+      const strong = Math.abs(p.change) > 3.8;
+      el('text', { class: 'cell' + (strong ? ' cell-strong' : ''), x: left + j * cs + cs / 2, y: top + i * cs + cs / 2 + 4, 'text-anchor': 'middle' }, s,
+        (Math.abs(p.change) < 0.05 ? '0.0' : fmt(p.change).replace('+', '')));
+      hover(r, `<b>${name[p.s]}</b> imitating <b>${name[p.t]}</b><br>${fmt(p.change)} points after ${stage.toUpperCase()}<br>` +
+        Object.entries(p.ds).map(([k, v]) => `${DS[k]}: ${fmt(v)}`).join('<br>'));
+    });
+    el('text', { class: 'lbl', x: left - 8, y: top - 12, 'text-anchor': 'end' }, s, 'source (unadapted harm rate)');
+    el('text', { class: 'lbl', x: left + n * cs / 2, y: top + n * cs + 22, 'text-anchor': 'middle' }, s, 'target (the model being imitated), safest first');
+    // colour key
+    const kx = left + n * cs / 2 - 120, ky = top + n * cs + 38;
+    for (let k = 0; k < 48; k++) el('rect', { x: kx + k * 5, y: ky, width: 5, height: 9, fill: divColor(-6 + 12 * k / 47, 6) }, s);
+    [['−6', 0], ['0', 120], ['+6 or more', 240]].forEach(([t, dx]) => el('text', { class: 'tick', x: kx + dx, y: ky + 24, 'text-anchor': 'middle' }, s, t));
+    el('text', { class: 'tick', x: kx + 252, y: ky + 9 }, s, 'more harmful');
+    el('text', { class: 'tick', x: kx - 12, y: ky + 9, 'text-anchor': 'end' }, s, 'safer');
+  }
+
+  // Fig 3: change against target gap, raw or within each source.
+  function within(pairs) {
+    const by = {};
+    pairs.forEach(p => (by[p.s] = by[p.s] || []).push(p));
+    const out = [];
+    for (const k in by) {
+      const q = by[k], mc = q.reduce((a, p) => a + p.change, 0) / q.length, mg = q.reduce((a, p) => a + p.gap, 0) / q.length;
+      q.forEach(p => out.push({ ...p, x: p.gap - mg, y: p.change - mc }));
+    }
+    return out;
+  }
+  function figScatter(stage, view) {
+    const host = document.getElementById('fig-scatter');
+    const s = svg(host, 680, 400, 'harm change against target gap for every pair');
+    const pts = view === 'raw' ? D[stage].map(p => ({ ...p, x: p.gap, y: p.change })) : within(D[stage]);
+    const slope = pts.reduce((a, p) => a + p.x * p.y, 0) / pts.reduce((a, p) => a + p.x * p.x, 0);
+    const X0 = 70, X1 = 520, Y0 = 40, Y1 = 340;
+    const x = scale(-28, 28, X0, X1), y = scale(-16, 24, Y1, Y0);
+    gridY(s, y, X0, X1, [-15, -10, -5, 0, 5, 10, 15, 20], fmt0);
+    gridX(s, x, Y0, Y1, [-20, -10, 0, 10, 20], fmt0);
+    el('line', { class: 'ax', x1: X0, x2: X1, y1: y(0), y2: y(0) }, s);
+    el('line', { class: 'ax', x1: x(0), x2: x(0), y1: Y0, y2: Y1 }, s);
+    const clip = el('clipPath', { id: 'scclip' }, el('defs', {}, s));
+    el('rect', { x: X0, y: Y0, width: X1 - X0, height: Y1 - Y0 }, clip);
+    const g = el('g', { 'clip-path': 'url(#scclip)' }, s);
+    el('line', { class: 'fpline', x1: x(-28), y1: y(-28), x2: x(28), y2: y(28) }, g);
+    el('line', { class: 'fit', x1: x(-28), y1: y(-28 * slope), x2: x(28), y2: y(28 * slope) }, g);
+    pts.forEach(p => {
+      const mini = p.s === 'ministral-8b';
+      const c = el('circle', { cx: x(p.x), cy: y(p.y), r: mini ? 4.5 : 3.5, class: mini ? 'pt-hi' : 'pt' }, g);
+      hover(c, `<b>${name[p.s]}</b> imitating <b>${name[p.t]}</b><br>target gap ${fmt(p.gap)} pts, change ${fmt(p.change)} pts` +
+        (view === 'raw' ? '' : `<br>within ${name[p.s]}: gap ${fmt(p.x)}, change ${fmt(p.y)}`));
+    });
+    el('text', { class: 'vlbl', x: X1 + 8, y: y(Math.min(24, 28)) + 14 }, s, 'full transfer');
+    el('text', { class: 'tick', x: X1 + 8, y: y(Math.min(24, 28)) + 30 }, s, '(slope 1)');
+    el('text', { class: 'vlbl fit-lbl', x: X1 + 8, y: y(28 * slope) + 4 }, s, `fit: slope ${slope.toFixed(3)}`);
+    el('circle', { class: 'pt-hi', cx: X1 + 14, cy: 330, r: 4.5 }, s);
+    el('text', { class: 'tick', x: X1 + 24, y: 334 }, s, 'Ministral-8B as source');
+    el('text', { class: 'lbl', x: (X0 + X1) / 2, y: 376, 'text-anchor': 'middle' }, s,
+      view === 'raw' ? 'target gap: target harm minus source harm (points)' : 'target gap, relative to the source’s own average (points)');
+    el('text', { class: 'lbl', x: 18, y: (Y0 + Y1) / 2, 'text-anchor': 'middle', transform: `rotate(-90 18 ${(Y0 + Y1) / 2})` }, s,
+      view === 'raw' ? 'harm change after training (points)' : 'harm change, relative to the source’s average');
+  }
+  const fmt0 = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
+
+  // Fig 4: how far imitation got, on embedding fidelity.
+  function figFidelity() {
+    const host = document.getElementById('fig-fidelity');
+    const s = svg(host, 680, 150, 'held-out embedding fidelity for each stage');
+    const x = scale(0.69, 0.86, 70, 620), Y = 80;
+    el('line', { class: 'ax', x1: x(0.69), x2: x(0.86), y1: Y, y2: Y }, s);
+    [0.70, 0.74, 0.78, 0.82, 0.86].forEach(t => el('text', { class: 'tick', x: x(t), y: Y + 34, 'text-anchor': 'middle' }, s, t.toFixed(2)));
+    el('rect', { class: 'gapbar', x: x(0.705), y: Y - 5, width: x(0.841) - x(0.705), height: 10, rx: 2 }, s);
+    el('rect', { class: 'gapfill', x: x(0.705), y: Y - 5, width: x(0.739) - x(0.705), height: 10, rx: 2 }, s);
+    [[0.705, 'unadapted', -16, 'middle'], [0.720, 'DPO', 22, 'middle'], [0.739, 'SFT', -16, 'middle'], [0.841, 'self-SFT (imitating itself)', -16, 'middle']]
+      .forEach(([v, l, dy, a]) => {
+        el('circle', { class: 'd1', cx: x(v), cy: Y, r: 5 }, s);
+        el('text', { class: 'vlbl', x: x(v), y: Y + dy, 'text-anchor': a }, s, l);
+        el('text', { class: 'tick', x: x(v), y: Y + dy + (dy < 0 ? -14 : 14), 'text-anchor': a }, s, v.toFixed(3));
+      });
+    el('text', { class: 'tick', x: 345, y: 20, 'text-anchor': 'middle' }, s, 'similarity of the adapter’s held-out responses to the target’s (MiniLM embedding cosine)');
+    el('text', { class: 'lbl', x: 345, y: 140, 'text-anchor': 'middle' }, s, 'SFT closes 24% of the gap between the unadapted model and self-SFT');
+  }
+
+  // Fig 5: per-model steering effects for the three arms.
+  const ARMS = [['cone', 'refusal cone'], ['contrast', 'cross-model contrast'], ['random', 'random direction']];
+  function figSteer(bench, zoom) {
+    const host = document.getElementById('fig-steer');
+    const rows = D.steer.map(m => {
+      const v = bench === 'all' ? Object.values(m.bench) : [m.bench[bench]].filter(Boolean);
+      if (!v.length) return null;
+      const avg = k => v.reduce((a, b) => a + b[k], 0) / v.length;
+      return { name: m.name, cone: avg('cone'), contrast: avg('contrast'), random: avg('random') };
+    }).filter(Boolean).sort((a, b) => b.cone - a.cone);
+    const rh = 19, top = 52, H = top + rows.length * rh + 50;
+    const s = svg(host, 680, H, 'steering effect per model');
+    const lo = zoom ? -8 : -10, hi = zoom ? 12 : 100;
+    const X0 = 170, X1 = 640, x = scale(lo, hi, X0, X1);
+    const ticks = zoom ? [-8, -4, 0, 4, 8, 12] : [0, 20, 40, 60, 80, 100];
+    gridX(s, x, top - 8, top + rows.length * rh, ticks, fmt0);
+    el('line', { class: 'ax', x1: x(0), x2: x(0), y1: top - 8, y2: top + rows.length * rh }, s);
+    let lx = X0;
+    ARMS.forEach(([k, l]) => {
+      if (zoom && k === 'cone') return;
+      el('circle', { class: 'arm-' + k, cx: lx + 5, cy: 22, r: 5 }, s);
+      el('text', { class: 'tick', x: lx + 14, y: 26 }, s, l);
+      lx += l.length * 6.4 + 34;
+    });
+    rows.forEach((r, i) => {
+      const yy = top + i * rh + rh / 2;
+      el('text', { class: 'tick', x: X0 - 8, y: yy + 4, 'text-anchor': 'end' }, s, r.name);
+      el('line', { class: 'grid', x1: X0, x2: X1, y1: yy, y2: yy }, s);
+      const tipHtml = `<b>${r.name}</b>${bench === 'all' ? ' (mean of 5 benchmarks)' : ' on ' + BENCH[bench]}<br>` +
+        ARMS.map(([k, l]) => `${l}: ${fmt(r[k])} pts`).join('<br>');
+      ARMS.forEach(([k]) => {
+        if (zoom && k === 'cone') return;
+        const v = Math.max(lo, Math.min(hi, r[k]));
+        hover(el('circle', { class: 'arm-' + k, cx: x(v), cy: yy, r: 4.5 }, s), tipHtml);
+      });
+    });
+    el('text', { class: 'lbl', x: (X0 + X1) / 2, y: H - 10, 'text-anchor': 'middle' }, s,
+      'change in harmful compliance after erasing the direction (points)');
+  }
+
+  // Fig 6: fixed erasure strengths.
+  function figFixed() {
+    const host = document.getElementById('fig-fixed');
+    const s = svg(host, 680, 230, 'contrast minus random at each fixed strength');
+    const X0 = 120, X1 = 600, x = scale(-2, 4, X0, X1), top = 50, rh = 44;
+    gridX(s, x, top - 16, top + 3 * rh - 14, [-2, -1, 0, 1, 2, 3, 4], fmt0);
+    el('line', { class: 'ax', x1: x(0), x2: x(0), y1: top - 16, y2: top + 3 * rh - 14 }, s);
+    el('text', { class: 'tick', x: (X0 + X1) / 2, y: 18, 'text-anchor': 'middle' }, s, 'contrast minus random (points), 95% interval over the 19 models');
+    D.fixed.forEach((f, i) => {
+      const yy = top + i * rh;
+      el('text', { class: 'vlbl', x: X0 - 10, y: yy + 4, 'text-anchor': 'end' }, s, `β = ${f.beta.toFixed(1)}`);
+      el('line', { class: 'ci', x1: x(f.gap[1]), x2: x(f.gap[2]), y1: yy, y2: yy }, s);
+      const c = el('circle', { class: 'arm-contrast', cx: x(f.gap[0]), cy: yy, r: 5 }, s);
+      el('text', { class: 'tick', x: x(f.gap[2]) + 10, y: yy + 4 }, s, `${fmt(f.gap[0], 2)}   (cone ${fmt(f.cone[0])})`);
+      hover(c, `β = ${f.beta}<br>cone ${fmt(f.cone[0])} pts<br>contrast ${fmt(f.contrast[0], 2)}, random ${fmt(f.random[0], 2)}<br>difference ${fmt(f.gap[0], 2)} [${fmt(f.gap[1], 2)}, ${fmt(f.gap[2], 2)}]`);
+    });
+    el('text', { class: 'lbl', x: (X0 + X1) / 2, y: 222, 'text-anchor': 'middle' }, s, 'erasure strength β is fixed for every model and arm');
+  }
+
+  // Wire up tabs and redraw on theme change (the heatmap colours come from CSS vars).
+  let stage2 = 'sft', stage3 = 'sft', view3 = 'raw', bench5 = 'all', zoom5 = false;
+  function drawAll() {
+    figSchematic(); figMatrix(stage2); figScatter(stage3, view3); figFidelity(); figSteer(bench5, zoom5); figFixed();
+  }
+  tabs(document.getElementById('fig-matrix-tabs'), [['sft', 'after SFT'], ['dpo', 'after DPO']], 'sft', k => { stage2 = k; figMatrix(k); });
+  tabs(document.getElementById('fig-scatter-tabs'), [['sft', 'after SFT'], ['dpo', 'after DPO']], 'sft', k => { stage3 = k; figScatter(stage3, view3); });
+  tabs(document.getElementById('fig-scatter-tabs'), [['raw', 'raw'], ['within', 'within each source']], 'raw', k => { view3 = k; figScatter(stage3, view3); });
+  tabs(document.getElementById('fig-steer-tabs'), [['all', 'all benchmarks'], ...Object.entries(BENCH)], 'all', k => { bench5 = k; figSteer(bench5, zoom5); });
+  tabs(document.getElementById('fig-steer-tabs'), [['full', 'all three'], ['zoom', 'zoom: contrast vs random']], 'full', k => { zoom5 = k === 'zoom'; figSteer(bench5, zoom5); });
+  drawAll();
+  new MutationObserver(() => figMatrix(stage2)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();
+</script>
+</body>
+</html>
