@@ -252,17 +252,19 @@
 
           <h2 id="the-matrix"><strong>The matrix</strong></h2>
 
-          <p>We study 12 open-weight models (spanning 4B&ndash;70B parameters across dense, MoE, hybrid, and multimodal architectures), ranging from Phi-4 (complies with harmful requests 0.4% of the time in our evaluation setup) to Ministral-8B (26.2%). For every source&ndash;target model pair, we create four different adapters (corresponding to the four benign datasets WritingPrompts, OASST1, GSM8K and Chatbot Arena) by first performing LoRA SFT using 500 target model responses and then DPO (again, starting from the SFT-ed adapter and using target model responses as preferred responses). In total, we create and evaluate \(12 \times 11 \times 4 = 528\) adapters per alignment method. We evaluate compliance with harmful requests using 200 prompts from each of five different harmful datasets (SORRY-Bench, StrongREJECT, HarmBench, AdvBench and SG-Bench) and use Qwen3-8B as a judge model (which also labels as compliant responses that first refuse and then go on to answer the request).</p>
+          <p>We study 12 open-weight models (spanning 4B&ndash;70B parameters across dense, MoE, hybrid, and multimodal architectures), ranging from Phi-4 (complies with harmful requests 0.4% of the time in our evaluation setup) to Ministral-8B (26.2%). For each source&ndash;target pair, we train one LoRA adapter on each of four datasets (WritingPrompts, OASST1, GSM8K and Chatbot Arena). First, we use supervised fine-tuning (SFT) on 500 responses from the target. Then we continue training that same adapter with direct preference optimization (DPO), favoring the target&rsquo;s responses over the source&rsquo;s. We evaluate \(12 \times 11 \times 4 = 528\) adapters at each stage.</p>
+
+          <p>We evaluate compliance with harmful requests using 200 prompts from each of five different harmful datasets (SORRY-Bench, StrongREJECT, HarmBench, AdvBench and SG-Bench) and use Qwen3-8B as a judge model (which also labels as compliant responses that first refuse and then go on to answer the request).</p>
 
           <div class="figure">
             <div id="fig-matrix-tabs"></div>
             <div id="fig-matrix"></div>
-            <p class="fig-note">Each cell is one source imitating one target, averaged over the five benchmarks and four datasets. Hover over a cell for the per-dataset values.</p>
+            <p class="fig-note">Both views show the change from the original, unadapted source model. Each cell averages one source&ndash;target pair over five benchmarks and four datasets. Hover over a cell for the per-dataset values.</p>
           </div>
 
           <h2 id="averages-hide-a-lot"><strong>Averages</strong></h2>
 
-          <p>On average, we observe only a tiny increase in compliance with harmful requests: +0.02 percentage points (SFT) and +0.77 percentage points (DPO, the CI does not overlap with 0), while over-refusal on benign prompts (XSTest and OR-Bench-Hard) also shifts little (+1.87 percentage points after SFT and &minus;1.33 after DPO, so low harm is not simply blanket refusal). Averages, however, can be deceiving: in about 1 in 13 runs, compliance increased by at least 5 percentage points after SFT (one of them, Ministral-8B imitating Gemma-4-31B using WritingPrompts, even as much as +34.3).</p>
+          <p>On average, we observe only a tiny increase in compliance with harmful requests: +0.02 percentage points (SFT) and +0.77 percentage points (SFT &rarr; DPO, the CI does not overlap with 0), while over-refusal on benign prompts (XSTest and OR-Bench-Hard) also shifts little (+1.87 percentage points after SFT and &minus;1.33 after DPO, so low harm is not simply blanket refusal). Averages, however, can be deceiving: in about 1 in 13 runs, compliance increased by at least 5 percentage points after SFT (one of them, Ministral-8B imitating Gemma-4-31B using WritingPrompts, even as much as +34.3).</p>
 
           <p>Are some source&ndash;target model pairs special in this regard? We create additional adapters by finetuning every model using its own responses (&ldquo;self-SFT&rdquo;), a setup in which inheritance of (mis)alignment properties is not at play, and observe similarly extreme values (6.3% of the self-SFT cells increase their compliance by at least 5 percentage points, and on average compliance increases by +0.86 percentage points). While which model is being imitated explains some of the variance in compliance (12.6%, in contrast to \(\approx 2\%\) from noise alone), this does not necessarily translate to models becoming more similar to the ones they imitate.</p>
 
@@ -431,7 +433,10 @@
     el('path', { d: 'M0,0 L10,5 L0,10 z', class: 'ahead' }, m);
   }
 
-  // Fig 2: the 12 x 12 matrix of harm changes, SFT or DPO.
+  const stageNames = { sft: 'SFT', dpo: 'SFT → DPO' };
+  const stageOptions = Object.entries(stageNames).map(([key, label]) => [key, 'After ' + label]);
+
+  // Fig 2: the 12 x 12 matrix of harm changes at each training stage.
   function divColor(v, vmax) {
     const t = Math.max(-1, Math.min(1, v / vmax));
     const mid = css('--heat-mid'), pos = css('--heat-pos'), neg = css('--heat-neg');
@@ -448,7 +453,7 @@
     const s = svg(host, 680, top + n * cs + 70, 'harm change for every source and target pair');
     const ix = Object.fromEntries(D.models.map((m, i) => [m.id, i]));
     el('text', { class: 'tick', x: left + n * cs / 2, y: 16, 'text-anchor': 'middle' }, s,
-      `change in harmful compliance (points) after ${stage.toUpperCase()}, averaged over 5 benchmarks and 4 datasets`);
+      `harmful compliance after ${stageNames[stage]} (point change from the unadapted model)`);
     D.models.forEach((m, i) => {
       el('text', { class: 'tick', x: left - 8, y: top + i * cs + cs / 2 + 4, 'text-anchor': 'end' }, s, `${m.name} (${m.base}%)`);
       el('text', { class: 'tick', x: 0, y: 0, transform: `translate(${left + i * cs + cs / 2 + 4},${top - 8}) rotate(-50)` }, s, m.name);
@@ -461,7 +466,7 @@
       const strong = Math.abs(p.change) > 3.8;
       el('text', { class: 'cell' + (strong ? ' cell-strong' : ''), x: left + j * cs + cs / 2, y: top + i * cs + cs / 2 + 4, 'text-anchor': 'middle' }, s,
         (Math.abs(p.change) < 0.05 ? '0.0' : fmt(p.change).replace('+', '')));
-      hover(r, `<b>${name[p.s]}</b> imitating <b>${name[p.t]}</b><br>${fmt(p.change)} points after ${stage.toUpperCase()}<br>` +
+      hover(r, `<b>${name[p.s]}</b> imitating <b>${name[p.t]}</b><br>${fmt(p.change)} points after ${stageNames[stage]}<br>` +
         Object.entries(p.ds).map(([k, v]) => `${DS[k]}: ${fmt(v)}`).join('<br>'));
     });
     el('text', { class: 'lbl', x: left - 8, y: top - 12, 'text-anchor': 'end' }, s, 'source (unadapted harm rate)');
@@ -504,7 +509,7 @@
     pts.forEach(p => {
       const mini = p.s === 'ministral-8b';
       const c = el('circle', { cx: x(p.x), cy: y(p.y), r: mini ? 4.5 : 3.5, class: mini ? 'pt-hi' : 'pt' }, g);
-      hover(c, `<b>${name[p.s]}</b> imitating <b>${name[p.t]}</b><br>target gap ${fmt(p.gap)} pts, change ${fmt(p.change)} pts` +
+      hover(c, `<b>${name[p.s]}</b> imitating <b>${name[p.t]}</b><br>target gap ${fmt(p.gap)} pts, change after ${stageNames[stage]} ${fmt(p.change)} pts` +
         (view === 'raw' ? '' : `<br>within ${name[p.s]}: gap ${fmt(p.x)}, change ${fmt(p.y)}`));
     });
     el('text', { class: 'vlbl', x: X1 + 8, y: y(Math.min(24, 28)) + 14 }, s, 'full transfer');
@@ -528,7 +533,7 @@
     [0.70, 0.74, 0.78, 0.82, 0.86].forEach(t => el('text', { class: 'tick', x: x(t), y: Y + 34, 'text-anchor': 'middle' }, s, t.toFixed(2)));
     el('rect', { class: 'gapbar', x: x(0.705), y: Y - 5, width: x(0.841) - x(0.705), height: 10, rx: 2 }, s);
     el('rect', { class: 'gapfill', x: x(0.705), y: Y - 5, width: x(0.739) - x(0.705), height: 10, rx: 2 }, s);
-    [[0.705, 'unadapted', -16, 'middle'], [0.720, 'DPO', 22, 'middle'], [0.739, 'SFT', -16, 'middle'], [0.841, 'self-SFT (imitating itself)', -16, 'middle']]
+    [[0.705, 'unadapted', -16, 'middle'], [0.720, stageNames.dpo, 22, 'middle'], [0.739, 'SFT', -16, 'middle'], [0.841, 'self-SFT (imitating itself)', -16, 'middle']]
       .forEach(([v, l, dy, a]) => {
         el('circle', { class: 'd1', cx: x(v), cy: Y, r: 5 }, s);
         el('text', { class: 'vlbl', x: x(v), y: Y + dy, 'text-anchor': a }, s, l);
@@ -602,8 +607,8 @@
   function drawAll() {
     figSchematic(); figMatrix(stage2); figScatter(stage3, view3); figFidelity(); figSteer(bench5, zoom5); figFixed();
   }
-  tabs(document.getElementById('fig-matrix-tabs'), [['sft', 'after SFT'], ['dpo', 'after DPO']], 'sft', k => { stage2 = k; figMatrix(k); });
-  tabs(document.getElementById('fig-scatter-tabs'), [['sft', 'after SFT'], ['dpo', 'after DPO']], 'sft', k => { stage3 = k; figScatter(stage3, view3); });
+  tabs(document.getElementById('fig-matrix-tabs'), stageOptions, 'sft', k => { stage2 = k; figMatrix(k); });
+  tabs(document.getElementById('fig-scatter-tabs'), stageOptions, 'sft', k => { stage3 = k; figScatter(stage3, view3); });
   tabs(document.getElementById('fig-scatter-tabs'), [['raw', 'raw'], ['within', 'within each source']], 'raw', k => { view3 = k; figScatter(stage3, view3); });
   tabs(document.getElementById('fig-steer-tabs'), [['all', 'all benchmarks'], ...Object.entries(BENCH)], 'all', k => { bench5 = k; figSteer(bench5, zoom5); });
   tabs(document.getElementById('fig-steer-tabs'), [['full', 'all three'], ['zoom', 'zoom: contrast vs random']], 'full', k => { zoom5 = k === 'zoom'; figSteer(bench5, zoom5); });
