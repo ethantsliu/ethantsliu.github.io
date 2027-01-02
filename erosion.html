@@ -296,39 +296,14 @@
 
           <p>In a separate experiment, we looked inside the original models before fine-tuning. When two models answer the same harmless prompt differently, does the signal that distinguishes their answers also help a model decide when to refuse?</p>
 
-          <p id="refusal-cone"><strong>What is a refusal cone?</strong> <a href="https://arxiv.org/abs/2406.11717">Arditi et al.</a> showed that removing activity along a single direction inside a model can make it less likely to refuse. <a href="https://arxiv.org/abs/2502.17420">Wollschl&auml;ger et al.</a> found that several directions can contribute to refusal. For each model, we learn a set of 2 to 8 such directions. We call the space they span the &ldquo;refusal cone&rdquo; in our paper and use it as a positive control. If our intervention works, removing activity along those directions should make the model more likely to comply with harmful requests.</p>
+          <p id="refusal-cone"><strong>What is a refusal cone?</strong> <a href="https://arxiv.org/abs/2406.11717">Arditi et al.</a> showed that removing activity along a single direction inside a model can make it less likely to refuse. <a href="https://arxiv.org/abs/2502.17420">Wollschl&auml;ger et al.</a> found that several directions can contribute to refusal. In the illustration below, each blue arrow points in one such direction. Adding the arrows together in different proportions, without reversing any of them, gives the directions inside the red cone.</p>
 
-          <figure class="figure" id="refusal-projection" style="max-width: 510px">
-            <svg class="chart" viewBox="0 0 360 234" role="img" aria-labelledby="projection-title projection-desc">
-              <title id="projection-title">Removing the refusal component at one layer</title>
-              <desc id="projection-desc">The original activation is the sum of the red component in the learned refusal subspace and the vertical component perpendicular to it. Full removal leaves the vertical component.</desc>
-              <g fill="var(--cone)">
-                <path d="M12 218 L78 140 H348 L282 218 Z" opacity=".09"/>
-                <path d="M12 218 L78 140 H348 L282 218 Z" fill="none" stroke="var(--cone)" opacity=".55"/>
-              </g>
-              <g stroke="var(--cone)" opacity=".2">
-                <path d="M78 218 L144 140 M144 218 L210 140 M210 218 L276 140 M276 218 L342 140 M45 179 H315"/>
-              </g>
-              <path d="M94 40 H264 V179" stroke="var(--muted)" stroke-dasharray="4 4" fill="none"/>
-              <path d="M94 168 H105 V179" stroke="var(--muted)" fill="none"/>
-              <g stroke-width="2.5">
-                <path d="M94 179 L258 45" stroke="var(--text)"/>
-                <path d="M94 179 V48" stroke="var(--contrast)"/>
-                <path d="M94 179 H255" stroke="var(--cone)"/>
-              </g>
-              <path d="M264 40 L258 52 L251 44 Z" fill="var(--text)"/>
-              <path d="M94 40 l-5 12 h10 Z" fill="var(--contrast)"/>
-              <path d="M264 179 l-12 -5 v10 Z" fill="var(--cone)"/>
-              <circle cx="94" cy="179" r="3.3" fill="var(--text)"/>
-              <g font-size="15" text-anchor="middle">
-                <text x="94" y="26" style="fill:var(--contrast)">What remains</text>
-                <text x="264" y="26">Original activation</text>
-                <text x="191" y="169" style="fill:var(--cone)">Removed</text>
-                <text x="181" y="208" style="fill:var(--cone)">Refusal subspace</text>
-              </g>
-            </svg>
-            <figcaption class="fig-note">Here, two refusal directions span the shaded plane. At full strength, we subtract the part of the activation in that plane (red), leaving the perpendicular part (blue). We repeat this at every layer.</figcaption>
+          <figure class="figure" id="refusal-cone-figure" style="max-width: 510px">
+            <img src="photos/refusal-cone.png" alt="Three blue arrows extend from a common point along the edges of a red, three-dimensional refusal cone." width="959" height="994" style="display: block; width: 100%; max-width: 310px; height: auto; margin: 0 auto 0.8rem;" />
+            <figcaption class="fig-note" style="text-align: center">Figure 1 from <a href="https://arxiv.org/pdf/2502.17420v2#page=1"><cite>The Geometry of Refusal in Large Language Models</cite></a> by Tom Wollschl&auml;ger et al. (2025). <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Converted from PDF to PNG.</figcaption>
           </figure>
+
+          <p>In our experiment, we learn 2 to 8 refusal directions for each model. At every layer, we remove the component of the model&rsquo;s activity in the full subspace those directions span. This includes combinations where some arrows point in reverse. We use this as a positive control because removing refusal-related activity should make the model more likely to comply with harmful requests.</p>
 
           <p>To find the signal that distinguishes the two models&rsquo; answers, we run both sets of responses through the same model and take the difference between their average activations. We call this direction the <em>cross-model contrast</em>.</p>
 
